@@ -2,9 +2,9 @@
 
 This public package provides the unified skill installer and direct CLI helper for SocialDataX services.
 
-See [CLI_COMMANDS.md](./CLI_COMMANDS.md) for complete direct CLI usage for user search, search suggestions, product search and reviews, XHS 分享信息 / share information and 蒲公英 creator analytics, WeChat Official Account / 公众号 article and account workflows, 百度贴吧 / Baidu Tieba, `account balance`, `docs search`, `docs operation`, `docs openapi`, and Bilibili / Zhihu / Instagram / X / TikTok / YouTube transcripts. Each entry lists its input variants, accepted flags, filters, and pagination.
+See [CLI_COMMANDS.md](./CLI_COMMANDS.md) for complete direct CLI usage for user search, search suggestions, product search and reviews, XHS 分享信息 / share information and 蒲公英 creator analytics, WeChat Official Account / 公众号 article and account workflows, 百度贴吧 / Baidu Tieba, 豆瓣 / Douban, 黑猫投诉 / Heimao, 得物 / Dewu, `account balance`, `docs search`, `docs operation`, `docs openapi`, and Bilibili / Zhihu / Instagram / X / TikTok / YouTube transcripts. Each entry lists its input variants, accepted flags, filters, and pagination.
 
-The current public tools support 小红书 / Xiaohongshu / XHS / RedNote, 抖音 / Douyin, 快手 / Kuaishou / Kwai, Bilibili / 哔哩哔哩 / B站, 微博 / Weibo, 今日头条 / Toutiao, 百度贴吧 / Baidu Tieba, 视频号 / WeChat Channels, 知乎 / Zhihu, Instagram, X / Twitter, YouTube, and TikTok content research and analysis workflows, plus WeChat Official Account / 微信公众号 article search, account profiles, account article lists, article details, statistics, comments and replies, XHS / Douyin / Kuaishou / Weibo / X / Twitter local media download, WeChat Channels local media decrypt/save, Bilibili local video download, and 敏感词检测 / 违禁词检查 text checks. The public skill layer is intentionally named by capability so supported services can evolve without changing the installation model.
+The current public tools support 小红书 / Xiaohongshu / XHS / RedNote, 抖音 / Douyin, 快手 / Kuaishou / Kwai, Bilibili / 哔哩哔哩 / B站, 微博 / Weibo, 今日头条 / Toutiao, 百度贴吧 / Baidu Tieba, 视频号 / WeChat Channels, 知乎 / Zhihu, Instagram, X / Twitter, YouTube, and TikTok content research and analysis workflows, plus WeChat Official Account / 微信公众号 article and account search, account profiles, account article lists, article details, statistics, comments and replies, XHS / Douyin / Kuaishou / Weibo / X / Twitter local media download, WeChat Channels local media decrypt/save, Bilibili local video download, and 敏感词检测 / 违禁词检查 text checks. The public skill layer is intentionally named by capability so supported services can evolve without changing the installation model.
 
 - direct `npx` JSON commands for agents that can run shell commands
 - AgentSkills-compatible installers split by capability for OpenClaw, Hermes Agent, Codex, Claude Code, and general agent skill directories
@@ -85,8 +85,12 @@ Common search phrases for this skill package:
 - X / Twitter hosted MCP endpoint: `https://mcp.socialdatax.com/x/mcp`
 - YouTube hosted MCP endpoint: `https://mcp.socialdatax.com/youtube/mcp`
 - Haokan / 好看视频 hosted MCP endpoint: `https://mcp.socialdatax.com/haokan/mcp`
+- Douban / 豆瓣 hosted MCP endpoint: `https://mcp.socialdatax.com/douban/mcp`
+- Heimao / 黑猫投诉 hosted MCP endpoint: `https://mcp.socialdatax.com/heimao/mcp`
+- Dewu / 得物 hosted MCP endpoint: `https://mcp.socialdatax.com/dewu/mcp`
 - TikTok hosted MCP endpoint: `https://mcp.socialdatax.com/tiktok/mcp`
 - Sensitive Words Check hosted MCP endpoint: `https://mcp.socialdatax.com/sensitive-check/mcp`
+- WeCom Smart Sheet hosted MCP endpoint: `https://mcp.socialdatax.com/wecom/mcp`
 - Hosted transport: `streamable-http`
 - Authentication: `Authorization: Bearer <SOCIALDATAX_API_KEY>`
 - Website: <https://socialdatax.com>
@@ -95,7 +99,7 @@ Common search phrases for this skill package:
 - Reserved future SocialDataX namespace names for existing platform listings without draft files yet: `com.socialdatax/kuaishou-insights`, `com.socialdatax/bilibili-insights`, `com.socialdatax/weibo-insights`, `com.socialdatax/wechat-channels-insights`, `com.socialdatax/zhihu-insights`, `com.socialdatax/instagram-insights`, `com.socialdatax/x-insights`, `com.socialdatax/youtube-insights`, and `com.socialdatax/tiktok-insights`.
 - Hosted endpoints without a repo-tracked standalone listing: Toutiao / 今日头条, Haokan / 好看视频, and Sensitive Words Check.
 - Unified MCP registry name: none; this package installs skills and calls explicit hosted MCP entries.
-- Package capability version: `0.2.79`
+- Package capability version: `0.2.87`
 
 ## XHS 蒲公英 / Pugongying commercial note details
 
@@ -110,13 +114,17 @@ Reuse existing CLI credentials before running these commands; configure them onl
 
 ## Direct CLI
 
-For most skill users, no MCP client configuration is required. Install the skills, run `auth login` locally if needed, and let the agent run the direct `npx` commands.
+For SocialDataX CLI commands, no MCP client configuration is required. Install the skills, run `auth login` locally if needed, and let the agent run the direct `npx` commands. To write to Feishu Base or DingTalk AI Tables, connect the destination platform's authorized tools in the same agent.
 
 Examples:
 
 ```bash
 npx -y socialdatax-skills@latest haokan search --keyword "露营" --pages 2 --pretty
 npx -y socialdatax-skills@latest haokan user-posts --user-id "<user_id>" --all --pretty
+npx -y socialdatax-skills@latest douban subject-search --keyword "小王子" --subject-type book --pretty
+npx -y socialdatax-skills@latest heimao search --keyword "退款" --pretty
+npx -y socialdatax-skills@latest dewu search --keyword "跑鞋" --pretty
+npx -y socialdatax-skills@latest wechat mp-account-search --keyword "露营" --pretty
 npx -y socialdatax-skills@latest xhs search --keyword "露营" --pretty
 npx -y socialdatax-skills@latest xhs search --keyword "露营" --since-days 7 --pages 2 --pretty
 npx -y socialdatax-skills@latest xhs hot-search --pretty
@@ -316,9 +324,15 @@ For transcript commands, the direct CLI tries to deliver the final result in one
 
 For XHS outputs with a returned `note_url` field, when `note_url` is non-null, preserve it exactly as the full URL, including `xsec_token` query parameters, such as in final answers or display. Do not modify, truncate, redact, normalize, rebuild, or replace it with a link assembled from `note_id`. If `note_url` is null, do not synthesize a public link from `note_id`.
 
-For list-style commands, use `--pages <n>` to fetch N pages from the current starting point and `--max-items <n>` to cap the merged `data.items` output. The item cap also applies to partial results. If it cuts through a fetched page, the remaining items on that page are omitted; `next_page_token` advances to the next page and cannot recover those omitted items. To retain every returned item within a bounded page range, use `--pages <n>` without `--max-items`; this does not guarantee exhaustive platform coverage. The original content-search commands support `--pages` but not `--all`, because search has no stable complete-result boundary. Additional commands in [CLI_COMMANDS.md](./CLI_COMMANDS.md) accept `--all` only when their parameter table lists `--page-token`, except `tieba search` and `haokan search`, which also requires bounded `--pages`; this follows the available token chain rather than guaranteeing exhaustive results.
+Check the pagination options for the specific command you are running. Examples in the top-level help apply to the commands shown in those examples.
 
-When a later page request fails after at least one completed page, the CLI exits with status 1 and keeps the existing stderr error. Stdout contains JSON with `partial: true`, the usual `platform`, `tool`, `arguments` and `data` fields, plus `error` containing the original structured error (or a message for an unstructured error). `data.items`, `page_count` and `item_count` describe completed pages only; `data.next_page_token` is the full token used for the failed request. Preserve these partial results and, after resolving the error, resume with that token and the same query parameters. Keep the original page and item limits: subtract cumulative `page_count` and `item_count` from the respective `--pages` and `--max-items` limits, if set. Stop list pagination when either limit is reached. No automatic retry occurs. An empty completed page still counts as completed. First-page failures keep stdout empty, and successful output is unchanged. Consumers must check the exit status and `partial` rather than treating any JSON output as success. If pagination stops because a token repeats before the requested limit is reached, the CLI also preserves completed pages as partial output and keeps exit status 1, but clears the repeated continuation token. An empty token in a partial result does not establish complete coverage; do not restart the same chain automatically.
+For commands that accept `--page-token`, use `--pages <n>` to fetch up to N pages from the current starting point and `--max-items <n>` to cap the merged `data.items` output. The item cap also applies to partial results. If it cuts through a fetched page, the remaining items on that page are omitted; `next_page_token` advances to the next page and cannot recover those omitted items. To retain every returned item within a bounded page range, use `--pages <n>` without `--max-items`; this does not guarantee exhaustive platform coverage.
+
+Use `--pages <n>` for paginated content search. The bounded searches in [CLI_COMMANDS.md](./CLI_COMMANDS.md) include `tieba search`, `haokan search`, `hongguo search`, the four Douban searches, `heimao search`, `dewu search`, and `wechat mp-account-search`. These searches fetch one page by default. Where supported, `--all` follows the available `next_page_token` chain and does not guarantee exhaustive results.
+
+When a later page request fails after at least one completed page, the CLI exits with status `1` and prints the error to stderr. Stdout contains JSON with `partial: true`, the usual `platform`, `tool`, `arguments` and `data` fields, plus `error` containing the original structured error or an error message. `data.items`, `page_count` and `item_count` describe completed pages only. If `data.next_page_token` is non-empty, it contains the full token used for the failed request. After resolving the error, start a new CLI invocation with that token and the same query parameters. If set, reduce `--pages` by the cumulative `page_count` and `--max-items` by the cumulative `item_count`. Stop when either limit is reached. An empty completed page counts toward the page limit. First-page failures leave stdout empty. Check the exit status and `partial` to determine the outcome.
+
+If a later Facebook page returns `upstream_pagination_stalled` or `pagination_account_unavailable`, the CLI keeps the partial result, clears `data.next_page_token`, and ends the run. A repeated token before the requested limit has the same output behavior. An empty token in a partial result means the current run has stopped with incomplete coverage. Keep the partial result and stop the current pagination chain.
 
 Use `--since-days <1-365>` only on XHS, Douyin, Kuaishou, Weibo, and WeChat Channels search and creator content-list commands. For Bilibili video search, Zhihu search, and YouTube search, use the documented publish-time filters instead; Instagram, X / Twitter, TikTok, and Bilibili article search do not expose a recent-window CLI option.
 
@@ -337,6 +351,10 @@ Transcript commands submit a bounded video speech-to-text job or check an existi
 Add `--srt-output ./video.srt` to any supported platform's `transcript` command to export its successful timed segments as UTF-8 subtitles. JSON output is unchanged. The parent directory must exist and be writable; existing files are not overwritten. Unfinished or failed jobs do not create a file. If waiting ends, continue with the same `--job-id` and `--srt-output`; missing or invalid timing is reported as an export error with the job JSON preserved, without inventing timestamps or resubmitting the video.
 
 Generated Agent Skill examples include `--source-client socialdatax-skills --source-platform <marketplace> --source-skill <skill-slug>` so SocialDataX can attribute authenticated direct data CLI usage to the current marketplace Skill. Keep those values unchanged when running commands from a Skill; omit them for ad hoc CLI use. Authenticated direct data CLI commands also accept `SOCIALDATAX_SOURCE_CLIENT`, `SOCIALDATAX_SOURCE_PLATFORM`, and `SOCIALDATAX_SOURCE_SKILL` as environment-variable fallbacks.
+
+Direct data CLI requests send `User-Agent: socialdatax-skills/<version> (host-hint=<codex|claude-code|workbuddy|coze|unknown>)`, using the existing server-side UA collection. Codex requires `CODEX_THREAD_ID` to exist, Claude Code requires `CLAUDECODE` to equal `1`, WorkBuddy requires both `WORKBUDDY_APP_NAME` and `WORKBUDDY_APP_VERSION` to exist, and Coze requires `COZE_CLI_PLATFORM` to exist. The CLI sends a fixed host label when exactly one host matches and `unknown` otherwise. The hint describes the inherited execution environment. It contains no marker values, conversation IDs, credentials, paths, or host versions.
+
+For `unknown`, the CLI adds a second comment, for example `(host-hint=unknown) (host-hint-reason=no-marker)`. The three possible reasons are `no-marker` when no supported signal is present, `partial-marker` when only one WorkBuddy marker is present and no host matches, and `conflict` when multiple hosts match. Reports can match the `(host-hint=unknown)` token across versions. Older requests may have only that token, with no reason recorded.
 
 Paginated content-search commands for XHS, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels use `--keyword` and optional `--page-token`; Instagram `tag-search` is a separate first-page-only command without pagination.
 Kuaishou work search uses `kuaishou search --keyword` and optional `--page-token`; Kuaishou creator search uses `kuaishou user-search --keyword` and optional `--page-token`. Kuaishou search does not accept Douyin semantic filters, and `kuaishou user-search` does not support `--since-days`.
@@ -522,6 +540,8 @@ Available skills:
 - `socialdatax-content-research-assistant`: combine SocialDataX search, detail, comment, creator profile, and creator content workflows for cross-platform content research across XHS, Douyin, Kuaishou, Bilibili, Weibo, Toutiao, WeChat Channels, Zhihu, Instagram, X / Twitter, YouTube, and TikTok; also reads WeChat Official Account article link details and statistics.
 - `media-search`: search social media content by keyword; supports XHS notes, Douyin works, Kuaishou works, Bilibili videos/articles, Weibo and Toutiao posts, WeChat Channels videos, Zhihu content, Instagram posts, X / Twitter posts, YouTube videos, and TikTok posts.
 - `media-live-photo`: generate an Apple Live Photo ZIP, Android Motion Photo JPG, and MP4 preview from one image. The CLI accepts a local file, direct image URL, or uploaded image ID.
+- `socialdatax-table-sync`: write selected results or user-provided rows to Feishu Base, DingTalk AI Tables, or WeCom Smart Sheets using the target platform's authorized tools.
+- `socialdatax-wecom-sync`: get the native WeCom template and sync selected works, author profiles, comments, or replies to their bound sheets. See the [WeCom CLI commands](CLI_COMMANDS.md#wecom-smart-sheet).
 - `media-detail`: supports requested XHS 蒲公英 / Pugongying commercial note details (20 points per successful call; failures are not charged). Read WeChat Official Account article details, body text, and statistics from article links. Read structured content details and metrics for XHS notes, Douyin works, Kuaishou works, Bilibili content, Weibo and Toutiao posts, WeChat Channels videos and image posts, Zhihu content, Instagram posts, X / Twitter posts, YouTube videos, and TikTok posts.
 - `media-comments`: fetch and analyze comments/replies for XHS, Douyin, Kuaishou, Bilibili, Weibo, Toutiao, WeChat Channels, Zhihu, Instagram, X / Twitter, YouTube, and TikTok.
 - `media-transcript`: submit and check video 口播转文字 / speech-to-text transcript jobs; supports XHS, Douyin, Kuaishou, Weibo, and WeChat Channels through direct CLI commands or hosted MCP tools, plus Bilibili, Zhihu independent videos and video answers, Instagram regular video posts/Reels, X / Twitter video posts, TikTok, and YouTube through direct CLI commands or hosted MCP tools. Instagram photo and carousel posts and Zhihu plain answers without video are not processable.
@@ -571,7 +591,7 @@ Current Kuaishou workflows include:
 - Fetch paginated replies under a first-level comment.
 - Continue Kuaishou list pagination only when `next_page_token` is non-empty; an empty string means there are no more results to request.
 - Read creator profile data from a non-empty user_id, profile link, short link, or share text. Live/fw-user profile shares are supported for profile data; successful results return a reusable non-empty user_id.
-- Fetch paginated creator work lists from a non-empty user_id, or from a profile link, short link, or share text that resolves directly to a non-empty user_id. For live/fw-user profile shares, call creator profile first and use the returned non-empty user_id.
+- Fetch paginated creator work lists from a non-empty user_id, or from a profile link, short link, or share text that resolves directly to a non-empty user_id. Fw/user shares with a 3x-prefixed or numeric user_id in the path can be used directly. For live profiles or shares without a directly usable user_id, call creator profile first and use the returned non-empty user_id.
 - Submit and check video work 口播转文字 / speech-to-text transcript jobs; submit tools 提交后最多等待 240 秒，未完成时继续查询同一个 job_id 直到终态.
 - Save returned `images[].url`, `video.play_url`, or `cover_image_url` media links locally with `kuaishou download-media`.
 
@@ -708,6 +728,7 @@ Current Sensitive Words Check workflows include:
 | `xhs_get_note_detail_by_note_url` | Resolve a shared XHS link, short link, or share text into structured note details. |
 | `xhs_get_note_detail_by_note_id` | Fetch structured note details when the caller already has a note ID. |
 | `xhs_pgy_search_creators` | Search PGY commercial creators by nickname with `xhs pgy-creator-search --keyword "<nickname>"`; supports `--page-token`. Each successful page, including empty results, costs 20 points; failures are not charged. Hidden/missing quotes are null; visible zero is preserved and does not mean free collaboration. |
+| `xhs_pgy_get_creator_notes` | Page through recent PGY creator notes with `xhs pgy-creator-notes --user-id "<user_id>" --note-scope cooperation`; scope defaults to `all` and accepts `all` or `cooperation`. Preserve `next_page_token` using `--page-token`. `cover_image_url` is the note cover image URL for list display; null when missing. Not full history; no custom dates. Each successful page, including empty results, costs 20 points; failures are not charged. For merged CLI output, `points` belongs to the last successful page; total cost for this command is `page_count * 20` points. `cooperation_brand_name` is the platform-labeled cooperation brand name for this note; null when unlabeled or unavailable, which does not mean there is no cooperation. |
 | `xhs_pgy_get_note_detail_by_note_id` | Read 蒲公英 commercial note details by full note ID; 20 points per successful call, failures are not charged. |
 | `xhs_pgy_get_note_detail_by_note_url` | Read 蒲公英 commercial note details from a note URL, short link or share text; 20 points per successful call, failures are not charged. |
 | `xhs_get_note_comments_by_note_id` | Fetch paginated first-level comments when the caller already has a note ID; accepts optional comment `sort_type`. |
@@ -761,7 +782,7 @@ Current Sensitive Words Check workflows include:
 | `kuaishou_get_user_info_by_user_id` | Fetch creator profile data when the caller already has a non-empty user_id. |
 | `kuaishou_get_user_info_by_profile_url` | Resolve a Kuaishou profile link, including live/fw-user profile shares, short link, or share text into creator profile data; successful results return a reusable non-empty user_id. |
 | `kuaishou_get_user_posted_videos_by_user_id` | Fetch a paginated list of works published by a creator when the caller already has a non-empty user_id. |
-| `kuaishou_get_user_posted_videos_by_profile_url` | Fetch a paginated list of works published by a creator from a profile link, short link, or share text that resolves directly to a non-empty user_id; for live/fw-user profile shares, call creator profile first and use the returned non-empty user_id. |
+| `kuaishou_get_user_posted_videos_by_profile_url` | Fetch a paginated list of works published by a creator from a profile link, short link, or share text that resolves directly to a non-empty user_id; fw/user shares with a 3x-prefixed or numeric user_id in the path can be used directly; for live profiles or shares without a directly usable user_id, call creator profile first and use the returned non-empty user_id. |
 | `kuaishou_submit_video_speech_text_by_video_url` | Submit a Kuaishou video speech-to-text transcript job from a work page link, short link, or share text; submit waits up to 240 seconds. If unfinished, continue checking the same job_id until is_terminal is true. |
 | `kuaishou_submit_video_speech_text_by_photo_id` | Submit a Kuaishou video speech-to-text transcript job when the caller already has a photo_id; submit waits up to 240 seconds. If unfinished, continue checking the same job_id until is_terminal is true. |
 | `kuaishou_get_video_speech_text_job` | Check a Kuaishou speech-to-text transcript job by job_id without creating a new task. Each call waits up to 240 seconds for the same job. If unfinished, continue querying the same job_id until is_terminal is true. Returns transcript plus content context, not summary. |
@@ -843,6 +864,7 @@ Version `0.2.50` adds `weibo user-suggestions --keyword "摄影"` for a few sear
 | `wechat_get_video_detail_by_encrypted_object_id` | Fetch structured WeChat Channels video details when encrypted_object_id is already known. |
 | `wechat_get_video_detail_by_object_id` | Fetch WeChat Channels work details when a numeric object_id is already known. |
 | `wechat_get_video_detail_by_url` | Resolve a WeChat Channels / 视频号 video or image-post link or share text into structured work details. |
+| `wechat_search_mp_accounts` | Find WeChat accounts by name or keyword with optional account-type filtering. Use the returned `account_id` from official or service accounts for account details and article lists. |
 | `wechat_get_mp_article_detail_by_url` | Fetch WeChat Official Account / 微信公众号 article detail and body text from an article link or share text. |
 | `wechat_get_mp_article_stats_by_url` | Fetch WeChat Official Account / 微信公众号 article reading and engagement statistics from an article link or share text. |
 | `wechat_get_video_comments_by_object_id` | Fetch paginated first-level comments when object_id and object_nonce_id are known. |

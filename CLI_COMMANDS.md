@@ -1,6 +1,6 @@
 # SocialDataX CLI Command Reference
 
-This reference covers the additional direct CLI commands for discovery, products, creator analytics, WeChat Official Accounts, Baidu Tieba, Haokan, account points, API documentation, and six more transcript platforms. See [README](./README.md) for installation and the existing content, comment, creator, download, and transcript commands.
+This reference covers the additional direct CLI commands for discovery, products, creator analytics, WeChat Official Accounts, Baidu Tieba, Haokan, Douban, Heimao, Dewu, account points, API documentation, and six more transcript platforms. See [README](./README.md) for installation and the existing content, comment, creator, download, and transcript commands.
 
 For hosted requests, use existing `SOCIALDATAX_API_KEY` credentials or run `auth login` in your own terminal; `auth status` checks the effective environment/private-file source without a paid call. Obtain or manage your key at <https://socialdatax.com>. Run commands with `npx -y socialdatax-skills@latest`; use `<platform> <action> --help` to inspect the installed version. Angle-bracket values are placeholders: replace them with the user’s keyword, returned ID, URL or token.
 
@@ -8,7 +8,8 @@ For hosted requests, use existing `SOCIALDATAX_API_KEY` credentials or run `auth
 
 - All commands accept `--pretty`, `--source-client`, `--source-platform`, and `--source-skill`. Installed skills supply attribution automatically; preserve it when adapting their examples.
 - A command with multiple input variants accepts exactly one variant, for example `--sku-id` or `--url`, or transcript `--url`, content ID, or `--job-id`. Required flags in the tables apply to that variant.
-- Only variants listing `--page-token` support `--pages <n>` and `--max-items <n>`. These variants also accept `--all` except `tieba search`, `haokan search`, and `hongguo search`, which require bounded `--pages` instead. Omit the token for the first page; pass the full returned `next_page_token` unchanged to continue with the same search/filter inputs. An empty token ends pagination. `--all` follows the available token chain and does not guarantee complete platform-wide results.
+- Only variants listing `--page-token` support `--pages <n>` and `--max-items <n>`. These variants also accept `--all` except `tieba search`, `haokan search`, `hongguo search`, the four Douban searches, `heimao search`, `dewu search`, and `wechat mp-account-search`. These searches fetch one page by default. Use `--pages <n>` to fetch multiple pages in one invocation. Omit the token for the first page. To continue, pass the full returned `next_page_token` unchanged with the same search and filter inputs. An empty token ends pagination. `--all` follows the available token chain and does not guarantee complete platform-wide results.
+- If `--max-items` stops partway through a page, resuming with `next_page_token` starts at the next upstream page and skips the items left out of the truncated page. Use `--pages <n>` without `--max-items` to retrieve complete pages before resuming.
 - Boolean filters take `true` or `false`. Nullable integer filters accept `null` or an integer. Omitted optional flags use the shown service default.
 - Array filters use JSON, for example `--content-types '["comic","image_text"]'`.
 
@@ -30,6 +31,21 @@ npx -y socialdatax-skills@latest live-photo get --job-id "<job_id>" --pretty
 ```
 
 The CLI prints the `job_id` of a newly submitted pending task to stderr before polling for up to 60 seconds. Use that ID to query the same task if the wait ends, a query fails, or you interrupt the command.
+
+## WeCom Smart Sheet
+
+`wecom template` returns the native template with sheets for works, author profiles, and comments, plus the binding page. Bind each target sheet through that page and use the same SocialDataX account in the CLI. Use the existing platform commands to fetch the data.
+
+```bash
+npx -y socialdatax-skills@latest wecom template --pretty
+npx -y socialdatax-skills@latest wecom fields --target "<binding name>" --pretty
+npx -y socialdatax-skills@latest wecom write --target "<binding name>" --row-key "post:xhs:<note ID>" --pretty < values.json
+npx -y socialdatax-skills@latest wecom write-batch --target "<binding name>" --pretty < records.json
+```
+
+Use the field IDs from `wecom fields` as the keys in `values.json`, for example `{"fTitle":"Title","fNote":"Follow up"}`. Use stable row keys such as `author:xhs:<user ID>` or `comment:xhs:<note ID>:<comment ID>` to update the same record on the next sync. A write conflict ends the current sync. Refresh the selected source before trying again.
+
+For `write-batch`, pass a JSON array of 1 to 100 `{"row_key":"lead:001","values":{"fTitle":"Title"}}` objects with distinct row keys. Results are in `data.records` in input order, with a status for each row. `confirmed_fields` lists values verified against the receipt. Check other values on the sheet. To recover pending first writes, load their pending status on the binding page before checking the sheet. Register the rows you find or abandon reservations for rows you confirm were never written. For more than 100 rows, get the user's confirmation before writing and send batches of at most 100.
 
 ## Share links, Official Account image posts, and Hongguo
 
@@ -78,9 +94,10 @@ npx -y socialdatax-skills@latest hongguo series-detail --url "<series_share_url_
 | Hongguo search and series details | `hongguo search`, `hongguo series-detail` |
 | Product research | XHS / Douyin `product-search`, `product-detail`, `product-reviews`; XHS review reply commands |
 | Creator commercial analytics | XHS `pgy-creator-*` |
-| Official Account articles and accounts | WeChat `article-search`, `mp-account-info`, `mp-account-articles`, `article-comments`, `article-replies` |
+| Official Account articles and accounts | WeChat `article-search`, `mp-account-search`, `mp-account-info`, `mp-account-articles`, `article-comments`, `article-replies` |
 | Tieba communities and discussions | `tieba` forum, search, detail, comment and user commands below |
 | Haokan videos and creators | `haokan` search, hot-search, detail, comment and user commands below |
+| Facebook discussions | `facebook comments`, `facebook replies` |
 | Credits and API documentation | `account balance`; `docs search`, `docs operation`, `docs openapi` |
 | Video speech-to-text | `transcript` on Bilibili, Zhihu, Instagram, X, TikTok and YouTube, plus the five platforms in README |
 
@@ -97,6 +114,20 @@ Use `docs search --platform-id baidu-tieba` for Tieba API docs; the direct CLI p
 Bilibili transcripts process one part: a URL with `?p=N` selects that part, while a BV ID selects P1. Zhihu `--zvideo-id` is for independent videos; video answers use their answer URL. Instagram supports regular video posts and Reels, excluding photo/carousel posts. X processes the current post’s first available MP4 video. YouTube accepts a video URL or video ID; TikTok accepts a video URL or aweme_id.
 
 ## Commands and parameters
+
+### Facebook (facebook)
+
+`facebook comments` accepts `--post-id` or `--url` for a standard post. For a Reel, use the `post_id` returned by Facebook detail. `--sort-type` accepts `default` (most relevant) and `time_descending` (newest first).
+
+`facebook replies` takes `--post-id` from the comments result and `--comment-id` and `--reply-token` from the same first-level comment.
+
+Both commands accept `--pages`, `--all`, and `--page-token`. To resume `facebook comments`, pass `next_page_token` as `--page-token` with the same `--post-id` or `--url` and the same `--sort-type` as the original call. For `facebook replies`, keep the same `--post-id`, `--comment-id`, and `--reply-token`. When collecting pages, the CLI keeps the first occurrence of each `comment_id` within that invocation. If you resume in a separate invocation, overlapping comments can appear in both batches.
+
+If MCP returns `upstream_pagination_stalled` or `pagination_account_unavailable`, the CLI stops without another request and exits with status `1`. If any pages succeeded in the current invocation, their items are printed with `partial: true` and an empty `data.next_page_token`. If the first request fails, the error goes to stderr and stdout is empty. A temporarily busy account keeps the failed page token available for a later attempt when there are partial results.
+
+During page collection, a repeated `next_page_token` also stops further requests and clears `data.next_page_token`. If the page or item limit has already been reached, the CLI exits with status `0`. If another page was still needed, it exits with status `1` and prints a partial result.
+
+Each successful page request is billed separately, including empty pages. In merged output, `data.points` shows the charge and resulting balance for the last successful page. The server releases the points reserved for a request that returns `upstream_pagination_stalled` or `pagination_account_unavailable`. A successful page is billed even if the CLI detects a repeated continuation token and stops.
 
 ### Xiaohongshu / XHS / RedNote (xhs)
 
@@ -224,6 +255,17 @@ npx -y socialdatax-skills@latest xhs pgy-creator-profile --user-id "<user_id>" -
 | Flag | Required | Type / accepted values | Default / constraints |
 | --- | --- | --- | --- |
 | `--user-id` | yes | string | pattern: ^[0-9a-f]{24}$ |
+
+#### `xhs pgy-creator-notes`
+
+```bash
+npx -y socialdatax-skills@latest xhs pgy-creator-notes --user-id "<user_id>" --note-scope cooperation --pretty
+npx -y socialdatax-skills@latest xhs pgy-creator-notes --user-id "<user_id>" --note-scope cooperation --page-token "<next_page_token>" --pretty
+```
+
+`--note-scope all|cooperation` defaults to `all`, including daily and cooperation notes. Returns up to 8 recent notes per page, newest first, with all-traffic read counts, likes, collections, and nullable cooperation brand names. This is not full history and does not accept custom dates or the statistics selectors `--period-days`, `--note-type`, and `--traffic-scope`. Preserve the full `next_page_token` and keep creator and scope unchanged; an empty token ends pagination. `cover_image_url` is the note cover image URL for list display; null when missing. Successful calls, including empty results, cost 20 points; failures are not charged. Use `pgy-creator-notes-performance` for summary statistics and ordinary `user-posts` for broader public history. `cooperation_brand_name` is the platform-labeled cooperation brand name for this note; null when unlabeled or unavailable, which does not mean there is no cooperation.
+
+In merged CLI output, `points.cost` and `points.balance` refer to the last successful page. Total cost for this command is `page_count * 20` points, including successful empty pages; 3 successful pages cost 60 points.
 
 #### `xhs pgy-creator-notes-performance`
 
@@ -928,6 +970,20 @@ npx -y socialdatax-skills@latest wechat article-search --keyword "<keyword>" --p
 | `--sort-type` | no | general,time_descending,hot | default: "general" |
 | `--publish-time-range` | no | all,day,week,half_year | default: "all" |
 
+#### `wechat mp-account-search`
+
+```sh
+npx -y socialdatax-skills@latest wechat mp-account-search --keyword "<account_name_or_keyword>" --pages 2 --pretty
+```
+
+| Flag | Required | Type / accepted values | Default |
+| --- | --- | --- | --- |
+| `--keyword` | yes | account name or keyword, 1–100 characters after trimming | — |
+| `--account-type` | no | official_account,service_account,video_account,mini_program,sticker_account,all | official_account |
+| `--page-token` | no | string | "" |
+
+Use the `account_id` returned for an official or service account with `mp-account-info` or `mp-account-articles`. An empty page with a nonempty token can be continued with the same keyword and account type.
+
 #### `wechat mp-account-info`
 
 ```sh
@@ -1227,6 +1283,36 @@ npx -y socialdatax-skills@latest haokan user-info --profile-url "<profile_url>" 
 npx -y socialdatax-skills@latest haokan user-posts --user-id "<user_id>" --page-token "<next_page_token>" --pretty
 ```
 
+### Douban / 豆瓣 (douban)
+
+| Action | Required input |
+| --- | --- |
+| `search`, `topic-search`, `group-search` | `--keyword` |
+| `subject-search` | `--keyword` and `--subject-type movie\|book\|music` |
+| `topic-detail`, `topic-replies` | `--topic-url` |
+| `group-detail` | `--group-url` |
+| `subject-detail`, `short-reviews`, `long-reviews` | `--subject-url` |
+| `review-detail`, `review-comments` | `--review-url` |
+| `review-replies` | `--review-url` and `--comment-id` |
+
+Use `movie` for both films and TV series. Pass URLs from the matching search result to detail and review commands. General search returns recommendations separately as `recommended_items`; fetching more pages continues only the main `items` list.
+
+### Heimao / 黑猫投诉 (heimao)
+
+- `search --keyword "<keyword>"` returns complaint summaries, status, and detail links.
+- `detail --url "<complaint_url>"` reads the complaint and processing timeline. Keep the original `sld` query parameter.
+
+### Dewu / 得物 (dewu)
+
+| Action | Inputs |
+| --- | --- |
+| `search` | `--keyword`, optional `--sort-type general\|hot\|time_descending` and `--content-type all\|video\|image` |
+| `detail`, `comments` | Exactly one of `--post-id` or `--url`; `comments` also accepts `--sort-type default\|time_descending\|like_count_descending` |
+| `replies` | `--post-id` and the top-level `--comment-id` |
+| `user-info`, `user-posts` | Exactly one of `--user-id` or `--profile-url`; `user-posts` also accepts `--content-type all\|video` |
+
+Use the complete share URL or share text for `--url`. For user commands, pass the numeric `author.user_id` as `--user-id` or use the complete homepage share link as `--profile-url`, including its `userId` query parameter. Continue search, comments, replies, and user posts with the same selectors and filters and the returned `--page-token`. Run `<platform> <action> --help` for the available options.
+
 ### SocialDataX Account (account)
 
 #### `account balance`
@@ -1248,7 +1334,7 @@ npx -y socialdatax-skills@latest docs search --query "<query>" --pretty
 | Flag | Required | Type / accepted values | Default / constraints |
 | --- | --- | --- | --- |
 | `--query` | no | string | default: "" |
-| `--platform-id` | no | ,account,xhs,douyin,tiktok,kuaishou,bilibili,baidu-tieba,weibo,wechat,zhihu,instagram,x,youtube,toutiao,haokan,media_transcript | default: "" |
+| `--platform-id` | no | ,account,xhs,douyin,tiktok,kuaishou,bilibili,baidu-tieba,weibo,wechat,zhihu,instagram,x,youtube,toutiao,haokan,hongguo,dewu,heimao,douban,facebook,media_transcript,live_photos | default: "" |
 | `--surface` | no | ,http | default: "" |
 | `--limit` | no | integer | default: 20; minimum: 1; maximum: 50 |
 | `--offset` | no | integer | default: 0; minimum: 0 |

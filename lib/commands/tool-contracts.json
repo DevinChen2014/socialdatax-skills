@@ -531,7 +531,7 @@
     }
   },
   "douyin_get_product_detail_by_product_id": {
-    "description": "根据 product_id 读取抖音商品详情；已有完整商品 ID（包括用户直接提供）时直接使用，无需先搜索；否则可从 douyin_search_products 获取。只有商品链接或分享文案时使用 douyin_get_product_detail_by_url。",
+    "description": "根据 product_id 读取抖音商品详情；已有完整商品 ID（包括用户直接提供）时直接使用，无需先搜索；也可使用作品详情的 products[].product_id 或从 douyin_search_products 获取。只有商品链接或分享文案时使用 douyin_get_product_detail_by_url。",
     "parameters": {
       "product_id": {
         "type": "string",
@@ -657,6 +657,33 @@
           "week",
           "half_year"
         ],
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "wechat_search_mp_accounts": {
+    "description": "按名称或关键词搜索公众号、服务号、视频号、小程序和贴图号，可按类型筛选并翻页。公众号和服务号结果的 account_id 可用于查询账号资料和已发布文章。",
+    "parameters": {
+      "keyword": {
+        "type": "string",
+        "required": true
+      },
+      "account_type": {
+        "default": "official_account",
+        "enum": [
+          "official_account",
+          "service_account",
+          "video_account",
+          "mini_program",
+          "sticker_account",
+          "all"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "page_token": {
+        "default": "",
         "type": "string",
         "required": false
       }
@@ -1214,7 +1241,11 @@
           "haokan",
           "hongguo",
           "dewu",
-          "media_transcript"
+          "heimao",
+          "douban",
+          "facebook",
+          "media_transcript",
+          "live_photos"
         ],
         "type": "string",
         "required": false
@@ -2006,6 +2037,568 @@
         "default": "",
         "type": "string",
         "required": false
+      }
+    }
+  },
+  "xhs_pgy_get_creator_notes": {
+    "description": "根据完整 user_id 分页读取小红书蒲公英作者笔记及阅读、点赞、收藏量和合作品牌名称，支持全部或合作笔记筛选。\n获取合作笔记明细时使用；统计摘要使用笔记表现工具，更广的公开历史笔记使用普通用户笔记列表工具。\n固定最新排序、全流量，限平台当前可返回的近期范围，不代表全历史，不支持自选日期。\ncover_image_url 为列表展示用的笔记封面图 URL；缺失时为 null。\n首次省略 page_token，续页原样传回 next_page_token 并保持 user_id、note_scope 不变；空字符串表示结束，每页最多8篇，不保证跨页快照稳定，可按 note_id 去重。\ncooperation_brand_name 为本篇笔记的平台标注合作品牌名称；未标注或未提供时为 null，不代表没有合作。计数未知为 null，零值保留。\n成功（含空结果）扣减20积分，失败不扣费；返回 items、next_page_token 和 points。",
+    "parameters": {
+      "user_id": {
+        "pattern": "^[0-9a-f]{24}$",
+        "type": "string",
+        "required": true
+      },
+      "note_scope": {
+        "default": "all",
+        "enum": [
+          "all",
+          "cooperation"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "page_token": {
+        "default": "",
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "facebook_get_post_comments_by_post_id": {
+    "description": "按 post_id 读取 Facebook 一级评论。查回复时用结果顶层的 post_id 和目标评论的 comment_id、reply_token。\n\n多页汇总按 comment_id 去重，保留每个 ID 首次出现的条目和顺序。\n遇到 upstream_pagination_stalled 时，本轮对此帖的评论和回复调用全部结束，包括首屏、已读页和失败页。直接汇总已有结果，并告知用户尚未读完。",
+    "parameters": {
+      "post_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "sort_type": {
+        "default": "default",
+        "enum": [
+          "default",
+          "time_descending"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 65536,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "facebook_get_post_comments_by_post_url": {
+    "description": "按完整链接读取 Facebook 普通帖子的一级评论，并返回可用于查回复的 post_id。\n\n多页汇总按 comment_id 去重，保留每个 ID 首次出现的条目和顺序。\n遇到 upstream_pagination_stalled 时，本轮对此帖的评论和回复调用全部结束，包括首屏、已读页和失败页。直接汇总已有结果，并告知用户尚未读完。",
+    "parameters": {
+      "post_url": {
+        "maxLength": 8192,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "sort_type": {
+        "default": "default",
+        "enum": [
+          "default",
+          "time_descending"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 65536,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "facebook_get_post_comment_replies_by_comment_id": {
+    "description": "读取 Facebook 目标评论的直接回复。传入目标条目的 comment_id、reply_token 和结果顶层的 post_id。\n\n回复条目有 reply_token 时，使用该条目的令牌和 comment_id 继续展开。\n多页汇总按回复自身的 comment_id 去重，保留每个 ID 首次出现的条目和顺序。\n遇到 upstream_pagination_stalled 时，本轮对此帖的评论和回复调用全部结束，包括首屏、已读页和失败页。直接汇总已有结果，并告知用户尚未读完。",
+    "parameters": {
+      "post_id": {
+        "maxLength": 512,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "comment_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[0-9]+$",
+        "type": "string",
+        "required": true
+      },
+      "reply_token": {
+        "maxLength": 65536,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 65536,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_search_group_topics": {
+    "description": "按关键词搜索豆瓣讨论帖，覆盖多个小组，按发布时间从新到旧返回。\n\n将结果中的 topic_url 原样传给 douban_get_group_topic_detail_by_url 读取正文，或传给 douban_get_group_topic_replies_by_url 读取回复。",
+    "parameters": {
+      "keyword": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_search_groups": {
+    "description": "按关键词查找豆瓣小组，返回名称、主页链接、简介、头像和成员数。\n\n查看详情时，将结果中的 group_url 原样传给 douban_get_group_detail_by_url。\n要按关键词跨小组查找讨论帖时，使用 douban_search_group_topics。",
+    "parameters": {
+      "keyword": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_search_movies_books_music": {
+    "description": "按关键词搜索豆瓣电影、剧集、图书或音乐条目。用 subject_type 选择类别，查电影或剧集都传 movie。\n\n将结果中的 subject_url 原样传给所需工具。\n- 查条目详情用 douban_get_movie_book_music_detail_by_url。\n- 查短评直接用 douban_get_movie_book_music_short_reviews_by_url。\n- 查长评列表直接用 douban_get_movie_book_music_long_reviews_by_url。",
+    "parameters": {
+      "keyword": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "subject_type": {
+        "enum": [
+          "movie",
+          "book",
+          "music"
+        ],
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_search_general": {
+    "description": "按关键词综合搜索豆瓣，适合未限定内容类型的查询。\n\n动态可出现在主结果 items，人物可出现在推荐结果 recommended_items。\n\n按 object_type 选择后续工具，将对应的完整 HTTPS 链接 page_url 原样传入。\n- 小组话题（topic）的链接为 www.douban.com/group/topic/<话题 ID>/ 时，传给 douban_get_group_topic_detail_by_url 或 douban_get_group_topic_replies_by_url 的 topic_url。\n- 书影音条目的链接是 movie.douban.com、book.douban.com 或 music.douban.com 下的 /subject/<条目 ID>/ 页面时，传给 douban_get_movie_book_music_detail_by_url 的 subject_url。\n- 长评（review）的链接是豆瓣书影音站点下的 /review/<长评 ID>/ 页面时，传给 douban_get_long_review_detail_by_url 或 douban_get_long_review_comments_by_url 的 review_url。\n- 人物和动态有 page_url 时可直接打开网页。\n\n小组话题或书影音条目的 page_url 为 null 且有 title 时，用 title 作 keyword 查找链接。\n小组话题用 douban_search_group_topics，只使用 topic_id 等于原结果 object_id 的候选项的 topic_url。\n搜不到同一 ID 的话题时，保留已有搜索预览，并说明暂时无法取得该话题的详情链接。\n书影音条目用 douban_search_movies_books_music。object_type 为 movie 或 tv 时传 subject_type=movie，图书传 book，音乐传 music。\n从分类搜索结果中选 subject_id 等于原结果 object_id 的条目，使用它的 subject_url。",
+    "parameters": {
+      "keyword": {
+        "maxLength": 60,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_get_group_topic_detail_by_url": {
+    "description": "按小组话题的 topic_url 读取正文、作者和图片。可直接使用小组话题搜索返回的 topic_url。查看话题回复时调用 douban_get_group_topic_replies_by_url。",
+    "parameters": {
+      "topic_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "douban_get_group_detail_by_url": {
+    "description": "按 group_url 读取豆瓣小组的简介、成员数和头像。可原样传入小组搜索返回的 group_url，或话题搜索与详情返回的 group.url。",
+    "parameters": {
+      "group_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "douban_get_movie_book_music_detail_by_url": {
+    "description": "按电影、剧集、图书或音乐条目的 subject_url 读取简介、资料、封面与 10 分制评分。\n\n将书影音分类搜索的 items[*].subject_url 或长评详情的 subject.url 原样传给 subject_url。\n\n查看短评时调用 douban_get_movie_book_music_short_reviews_by_url，查看影评、书评或乐评列表时调用 douban_get_movie_book_music_long_reviews_by_url，两者都接收同一个 subject_url。",
+    "parameters": {
+      "subject_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "douban_get_group_topic_replies_by_url": {
+    "description": "按小组话题的 topic_url 分页读取回复。可直接使用小组话题搜索或详情返回的 topic_url。quoted_comment_id 表示这条回复明确引用的另一条回复。",
+    "parameters": {
+      "topic_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_get_movie_book_music_short_reviews_by_url": {
+    "description": "按电影、剧集、图书或音乐条目的 subject_url 分页读取短评，沿用豆瓣默认顺序。个人评分为 5 分制。需要长评时使用 douban_get_movie_book_music_long_reviews_by_url。",
+    "parameters": {
+      "subject_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_get_movie_book_music_long_reviews_by_url": {
+    "description": "按电影、剧集、图书或音乐条目的 subject_url 分页读取长评，沿用豆瓣默认顺序。返回正文节选、链接和回应数。\n\n将结果中的 review_url 原样传给所需工具。查完整正文用 douban_get_long_review_detail_by_url，查一级评论直接用 douban_get_long_review_comments_by_url。",
+    "parameters": {
+      "subject_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_get_long_review_detail_by_url": {
+    "description": "按影评、书评或乐评的 review_url 读取完整正文、图片、作者和所属条目。查看评论时将 review_url 原样传给 douban_get_long_review_comments_by_url。",
+    "parameters": {
+      "review_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "douban_get_long_review_comments_by_url": {
+    "description": "按长评的 review_url 分页读取一级评论，preview_replies 是随评论附带的子回复预览。\n\n将长评列表的 items[*].review_url 或长评详情的 review_url 原样传给 review_url。\n读取子回复列表时，将同一个 review_url 和目标一级评论的 comment_id 传给 douban_get_long_review_comment_replies_by_comment_id。",
+    "parameters": {
+      "review_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "douban_get_long_review_comment_replies_by_comment_id": {
+    "description": "分页读取一条豆瓣长评一级评论下的子回复。传入同一篇长评的 review_url 和评论列表 items[*].comment_id。",
+    "parameters": {
+      "review_url": {
+        "maxLength": 2048,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "comment_id": {
+        "maxLength": 100,
+        "pattern": "^[0-9]+$",
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "heimao_search_complaints": {
+    "description": "按关键词搜索黑猫投诉，返回摘要、详情链接、处理进度、互动计数，支持分页；已有投诉完整链接时使用详情工具。",
+    "parameters": {
+      "keyword": {
+        "maxLength": 500,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "heimao_get_complaint_detail_by_url": {
+    "description": "按含 sld 参数的完整链接读取黑猫投诉正文、涉诉金额、处理进度、互动计数和带发布方角色的处理时间线（含商家回复、投诉人补充和平台事件）；网友评论仅有计数，不读取正文，不发送回复。",
+    "parameters": {
+      "url": {
+        "maxLength": 8192,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "dewu_get_user_info_by_user_id": {
+    "description": "按 user_id 读取得物用户昵称、头像、简介、关注和粉丝数，以及获赞、被收藏和主页阅读数；未提供的字段为 null。user_id 来自作品 author.user_id；已有主页链接时使用 dewu_get_user_info_by_profile_url。",
+    "parameters": {
+      "user_id": {
+        "maxLength": 19,
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "dewu_get_user_posts_by_user_id": {
+    "description": "按 user_id 读取一页得物用户发布内容。all 对应主页“动态→全部”，包含视频、图文和评价；video 对应“视频”页签，也包含视频评价。评价的 type 为 review，评分、分项评分和关联商品见 review 对象，正文及媒体见 content/images/video，正文可为空。返回作者、互动计数和置顶状态。续页保持同一用户及 content_type，原样传回 next_page_token；令牌为空表示结束。已有主页链接时使用 dewu_get_user_posts_by_profile_url。",
+    "parameters": {
+      "user_id": {
+        "maxLength": 19,
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      },
+      "content_type": {
+        "default": "all",
+        "enum": [
+          "all",
+          "video"
+        ],
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "dewu_get_user_info_by_profile_url": {
+    "description": "通过得物用户主页分享链接读取用户资料；返回数字 user_id、昵称、头像、简介和公开计数。已有数字用户 ID 时使用 dewu_get_user_info_by_user_id。",
+    "parameters": {
+      "profile_url": {
+        "maxLength": 8192,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "dewu_get_user_posts_by_profile_url": {
+    "description": "通过得物用户主页分享链接读取一页用户发布内容。all 为“动态→全部”，video 为“视频”页签，均保留评价及其媒体；评价信息见 review。续页保持同一主页链接及 content_type，原样传回 next_page_token，空令牌表示结束。已有数字用户 ID 时使用 dewu_get_user_posts_by_user_id。",
+    "parameters": {
+      "profile_url": {
+        "maxLength": 8192,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      },
+      "content_type": {
+        "default": "all",
+        "enum": [
+          "all",
+          "video"
+        ],
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "dewu_search_posts": {
+    "description": "按关键词或短语搜索得物社区作品，支持综合排序、最热排序和最新排序，以及视频、图文筛选，返回一页作品卡片及续页令牌。完整正文、作品类型和媒体地址可用 post_id 查询作品详情。",
+    "parameters": {
+      "keyword": {
+        "maxLength": 200,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      },
+      "sort_type": {
+        "default": "general",
+        "enum": [
+          "general",
+          "hot",
+          "time_descending"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "content_type": {
+        "default": "all",
+        "enum": [
+          "all",
+          "video",
+          "image"
+        ],
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "dewu_get_post_comments_by_post_id": {
+    "description": "按作品 ID 读取一页得物一级评论，返回正文、作者、点赞数及回复数。分享链接使用 dewu_get_post_comments_by_url；读取回复使用返回条目的 post_id 和 comment_id。",
+    "parameters": {
+      "post_id": {
+        "maxLength": 19,
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string",
+        "required": true
+      },
+      "sort_type": {
+        "default": "default",
+        "enum": [
+          "default",
+          "time_descending",
+          "like_count_descending"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "dewu_get_post_comments_by_url": {
+    "description": "按分享链接或分享文案读取一页得物一级评论。已有 post_id 时使用 dewu_get_post_comments_by_post_id；续页保持同一作品和排序，原样传回 next_page_token。",
+    "parameters": {
+      "url": {
+        "maxLength": 8192,
+        "minLength": 1,
+        "type": "string",
+        "required": true
+      },
+      "sort_type": {
+        "default": "default",
+        "enum": [
+          "default",
+          "time_descending",
+          "like_count_descending"
+        ],
+        "type": "string",
+        "required": false
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "dewu_get_post_comment_replies_by_comment_id": {
+    "description": "读取得物某条一级评论下的一页回复。post_id 和 comment_id 来自一级评论条目；返回的 parent_comment_id 表示所属一级评论，comment_id 是回复自身的 ID。",
+    "parameters": {
+      "post_id": {
+        "maxLength": 19,
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string",
+        "required": true
+      },
+      "comment_id": {
+        "maxLength": 19,
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string",
+        "required": true
+      },
+      "page_token": {
+        "default": "",
+        "maxLength": 8192,
+        "type": "string",
+        "required": false
+      }
+    }
+  },
+  "dewu_get_post_detail_by_post_id": {
+    "description": "按 post_id 读取得物作品详情，支持视频、图文及无媒体评价；评价评分和关联商品见 review，正文可为空。返回正文、作者、媒体地址和互动数据。用户提供分享链接或分享文案时使用 dewu_get_post_detail_by_url；view_count 表示浏览量。",
+    "parameters": {
+      "post_id": {
+        "maxLength": 19,
+        "minLength": 1,
+        "pattern": "^[1-9][0-9]{0,18}$",
+        "type": "string",
+        "required": true
+      }
+    }
+  },
+  "dewu_get_post_detail_by_url": {
+    "description": "按得物作品分享链接或整段分享文案读取详情，支持视频、图文及无媒体评价；评价评分和关联商品见 review，正文可为空。返回正文、作者、媒体地址和互动数据。已有 post_id 时使用 dewu_get_post_detail_by_post_id；view_count 表示浏览量。",
+    "parameters": {
+      "url": {
+        "maxLength": 8192,
+        "minLength": 1,
+        "type": "string",
+        "required": true
       }
     }
   }

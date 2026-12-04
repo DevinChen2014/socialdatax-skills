@@ -30,7 +30,7 @@ import {
 export { decryptWechatMediaCommand };
 
 const PACKAGE_NAME = "socialdatax-skills";
-const PACKAGE_VERSION = "0.2.79";
+const PACKAGE_VERSION = "0.2.87";
 const PACKAGE_SPEC = `${PACKAGE_NAME}@latest`;
 const LOG_PREFIX = `[${PACKAGE_NAME}]`;
 const MIN_NODE_VERSION = "20.18.1";
@@ -79,6 +79,16 @@ const AVAILABLE_SKILLS = [
     summary:
       "Read WeChat Official Account article details, body text, and statistics. Read structured content details and metrics for XHS, Douyin, Kuaishou, Bilibili, Weibo, Toutiao, Baidu Tieba, WeChat Channels, Zhihu, Instagram, X / Twitter, YouTube, and TikTok. Supports requested XHS 蒲公英 / Pugongying commercial note details, XHS/Douyin products, and Tieba forums.",
     emoji: "📄",
+  },
+  {
+    name: "socialdatax-table-sync",
+    summary: "Write selected social data, analysis results, or user-provided rows to Feishu, DingTalk, or WeCom tables.",
+    emoji: "📋",
+  },
+  {
+    name: "socialdatax-wecom-sync",
+    summary: "Sync selected works, author profiles, or comments to bound WeCom Smart Sheets.",
+    emoji: "📋",
   },
   {
     name: "media-comments",
@@ -1529,6 +1539,14 @@ const PLATFORMS = {
         description: "Fetch the current WeChat Channels / 视频号 hot-search list.",
       },
       {
+        name: "wechat_get_index",
+        description: "Fetch daily WeChat Index trends for a keyword.",
+      },
+      {
+        name: "wechat_search_mp_accounts",
+        description: "Search WeChat Official Accounts by name or keyword.",
+      },
+      {
         name: "wechat_search_videos",
         description:
           "Search WeChat Channels / 视频号 videos by keyword with optional page_token continuation and filters; do not pass page.",
@@ -1897,6 +1915,69 @@ const PLATFORMS = {
       },
     ],
   },
+  dewu: {
+    id: "dewu",
+    displayName: "得物 / Dewu",
+    status: "public",
+    endpoint: "https://mcp.socialdatax.com/dewu/mcp",
+    apiKeyEnv: API_KEY_ENV_NAMES,
+    upstreamEnv: ["SOCIALDATAX_DEWU_MCP_UPSTREAM_URL"],
+    tools: [
+      { name: "dewu_search_posts", description: "Search Dewu community posts." },
+      { name: "dewu_get_post_detail_by_post_id", description: "Read a Dewu post by post ID." },
+      { name: "dewu_get_post_detail_by_url", description: "Read a Dewu post by share URL or share text." },
+      { name: "dewu_get_post_comments_by_post_id", description: "Read first-level Dewu comments by post ID." },
+      { name: "dewu_get_post_comments_by_url", description: "Read first-level Dewu comments by share URL or share text." },
+      { name: "dewu_get_post_comment_replies_by_comment_id", description: "Read replies to a Dewu post comment." },
+      { name: "dewu_get_user_info_by_user_id", description: "Read a Dewu profile by user ID." },
+      { name: "dewu_get_user_info_by_profile_url", description: "Read a Dewu profile by profile URL." },
+      { name: "dewu_get_user_posts_by_user_id", description: "List posts published by a Dewu user ID." },
+      { name: "dewu_get_user_posts_by_profile_url", description: "List posts published by a Dewu profile URL." },
+    ],
+  },
+  heimao: {
+    id: "heimao",
+    displayName: "黑猫投诉 / Heimao",
+    status: "public",
+    endpoint: "https://mcp.socialdatax.com/heimao/mcp",
+    apiKeyEnv: API_KEY_ENV_NAMES,
+    upstreamEnv: ["SOCIALDATAX_HEIMAO_MCP_UPSTREAM_URL"],
+    tools: [
+      { name: "heimao_search_complaints", description: "Search Heimao complaints by keyword." },
+      { name: "heimao_get_complaint_detail_by_url", description: "Read a Heimao complaint and its handling history by URL." },
+    ],
+  },
+  "live-photos": {
+    id: "live-photos",
+    displayName: "实况照片 / Live Photos",
+    status: "public",
+    endpoint: "https://mcp.socialdatax.com/live-photos/mcp",
+    apiKeyEnv: API_KEY_ENV_NAMES,
+    upstreamEnv: [],
+    tools: [
+      { name: "media_submit_live_photo_by_image_url", description: "Submit a Live Photo job from an image URL." },
+      { name: "media_submit_live_photo_by_image_id", description: "Submit a Live Photo job from an uploaded image ID." },
+      { name: "media_get_live_photo_job", description: "Read the status and output of a Live Photo job." },
+    ],
+  },
+  facebook: {
+    id: "facebook",
+    displayName: "Facebook",
+    status: "public",
+    endpoint: "https://mcp.socialdatax.com/facebook/mcp",
+    apiKeyEnv: API_KEY_ENV_NAMES,
+    upstreamEnv: ["SOCIALDATAX_FACEBOOK_MCP_UPSTREAM_URL"],
+    tools: [
+      { name: "facebook_search_posts", description: "Search Facebook posts by keyword." },
+      { name: "facebook_search_users", description: "Search Facebook personal accounts or pages by name." },
+      { name: "facebook_get_post_detail_by_post_id", description: "Read Facebook post details by post ID." },
+      { name: "facebook_get_post_detail_by_post_url", description: "Read Facebook post or video details by URL." },
+      { name: "facebook_get_user_info_by_user_id", description: "Read Facebook creator information by user ID." },
+      { name: "facebook_get_user_info_by_profile_url", description: "Read Facebook creator information by profile URL." },
+      { name: "facebook_get_user_posts_by_user_id", description: "List Facebook posts published by a user ID." },
+      { name: "facebook_get_user_posts_by_profile_url", description: "List Facebook posts published by a profile URL." },
+    ],
+  },
   hongguo: {
     id: "hongguo", displayName: "红果 / Hongguo", status: "public",
     endpoint: "https://mcp.socialdatax.com/hongguo/mcp", apiKeyEnv: API_KEY_ENV_NAMES,
@@ -1913,6 +1994,20 @@ const PLATFORMS = {
       { name: "hongguo_get_series_detail_by_url", description: "Get Hongguo series details and the complete episode list from a share URL or share text." },
       { name: "hongguo_get_video_download_links_by_video_id", description: "Get encrypted single-episode resources and decryption information by video_id." },
       { name: "hongguo_get_video_download_links_by_video_url", description: "Get the shared Hongguo episode resources from a supported share URL or share text." },
+    ],
+  },
+  wecom: {
+    id: "wecom",
+    displayName: "WeCom Smart Sheet / 企微智能表格",
+    status: "public",
+    endpoint: "https://mcp.socialdatax.com/wecom/mcp",
+    apiKeyEnv: API_KEY_ENV_NAMES,
+    upstreamEnv: ["SOCIALDATAX_WECOM_MCP_UPSTREAM_URL"],
+    tools: [
+      { name: "wecom_get_template", description: "Get the WeCom template and worksheet binding links." },
+      { name: "wecom_get_fields", description: "Get the writable fields in a bound WeCom worksheet." },
+      { name: "wecom_write_record", description: "Write one record to a bound WeCom worksheet." },
+      { name: "wecom_write_records", description: "Write up to 100 records to a bound WeCom worksheet." },
     ],
   },
   "sensitive-check": {
@@ -1937,6 +2032,7 @@ const PLATFORMS = {
 };
 for (const [id, displayName, path, upstreamEnv] of [
   ["haokan", "好看视频 / Haokan", "haokan", ["SOCIALDATAX_HAOKAN_MCP_UPSTREAM_URL"]],
+  ["douban", "豆瓣 / Douban", "douban", ["SOCIALDATAX_DOUBAN_MCP_UPSTREAM_URL"]],
   ["tieba", "百度贴吧 / Baidu Tieba", "baidu-tieba", ["SOCIALDATAX_TIEBA_MCP_UPSTREAM_URL"]],
   ["docs", "SocialDataX API documentation", "docs", ["SOCIALDATAX_DOCS_MCP_UPSTREAM_URL"]],
   ["account", "SocialDataX account", "xhs", PLATFORMS.xhs.upstreamEnv],
@@ -1980,7 +2076,7 @@ async function main() {
       (shouldPrintDirectHelp(parsed.options, parsed.positional)
         ? EXTENDED_COMMANDS.find((entry) => entry.platform === extendedPlatform && entry.action === parsed.positional[0])
         : undefined);
-    if (extended || ["tieba", "haokan", "account", "docs"].includes(extendedPlatform)) {
+    if (extended || ["tieba", "haokan", "facebook", "douban", "heimao", "dewu", "account", "docs"].includes(extendedPlatform)) {
       await runExtendedDirectCommand(extendedPlatform, parsed, extended);
       return;
     }
@@ -1994,6 +2090,8 @@ async function main() {
       printDoctor(cliArgs.slice(1));
     } else if (command === "live-photo") {
       await runLivePhotoDirectCommand(parsed);
+    } else if (command === "wecom") {
+      await runWecomDirectCommand(parsed);
     } else if (command === "xhs") {
       await runXhsDirectCommand(cliArgs.slice(1));
     } else if (command === "douyin") {
@@ -2051,6 +2149,70 @@ async function main() {
   }
 }
 
+async function runWecomDirectCommand({ options, positional }) {
+  if (shouldPrintDirectHelp(options, positional) || !positional.length) {
+    console.log("wecom template [--pretty]");
+    console.log("wecom fields --target <binding name> [--pretty]");
+    console.log("wecom write --target <binding name> --row-key <stable key> [--pretty] < values.json");
+    console.log("wecom write-batch --target <binding name> [--pretty] < records.json");
+    return;
+  }
+  const [action] = positional;
+  const tools = {
+    template: "wecom_get_template",
+    fields: "wecom_get_fields",
+    write: "wecom_write_record",
+    "write-batch": "wecom_write_records",
+  };
+  if (positional.length !== 1 || !Object.hasOwn(tools, action)) {
+    throw new Error("Use wecom template, wecom fields, wecom write, or wecom write-batch.");
+  }
+  const fields = action === "template" ? [] : ["target"];
+  if (action === "write") fields.push("rowKey");
+  validateKnownOptions(options, allowedDirectOptions([...fields, "pretty"]));
+  validateFlagOption(options, "pretty", "--pretty");
+  validateDirectMetaOptions(options);
+  for (const field of fields) {
+    requireOptionValue(options, field, `--${toKebabCase(field)}`);
+    if (!options[field]?.trim()) throw new Error(`Provide --${toKebabCase(field)} for wecom ${action}.`);
+  }
+
+  const tool = tools[action];
+  const toolArguments = {};
+  if (action !== "template") toolArguments.target = options.target.trim();
+  if (action === "write") {
+    toolArguments.row_key = options.rowKey.trim();
+    toolArguments.values = await readWecomStdin();
+  } else if (action === "write-batch") {
+    toolArguments.records = await readWecomStdin({ batch: true });
+  }
+  const operation = attachDirectMetadata(buildDirectOperation(action, { tool, toolArguments }, PLATFORMS.wecom), options);
+  const data = await callDirectOperation(operation);
+  console.log(JSON.stringify({ platform: "wecom", tool, data }, null, options.pretty ? 2 : 0));
+}
+
+async function readWecomStdin({ batch = false } = {}) {
+  const error = batch
+    ? "Pass a JSON array of 1 to 100 records via standard input."
+    : "Pass a nonempty JSON object of field IDs and values via standard input.";
+  if (process.stdin.isTTY) throw new Error(error);
+  let text = "";
+  process.stdin.setEncoding("utf8");
+  for await (const chunk of process.stdin) text += chunk;
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(error);
+  }
+  if (batch) {
+    if (!Array.isArray(data) || data.length < 1 || data.length > 100) throw new Error(error);
+  } else if (!data || typeof data !== "object" || Array.isArray(data) || !Object.keys(data).length) {
+    throw new Error(error);
+  }
+  return data;
+}
+
 async function runLivePhotoDirectCommand({ options, positional }) {
   if (shouldPrintDirectHelp(options, positional) || !positional.length) {
     console.log("live-photo generate (--file <JPEG/PNG> | --url <image URL> | --image-id <image_id>) [--effect push|pan|diagonal] [--strength low|medium] [--pretty]");
@@ -2096,16 +2258,21 @@ async function runLivePhotoDirectCommand({ options, positional }) {
 }
 
 async function runExtendedDirectCommand(platformId, { options, positional }, definition) {
-  if (shouldPrintDirectHelp(options, positional)) {
+  const showHelp = shouldPrintDirectHelp(options, positional);
+  const action = ["help", "-h"].includes(positional[0]) ? undefined : positional[0];
+  if (!definition && (!showHelp || action)) {
+    const supported = EXTENDED_COMMANDS.filter((entry) => entry.platform === platformId).map((entry) => entry.action);
+    throw new Error(`Unsupported ${platformId} command. Use ${supported.join(", ")}.`);
+  }
+  if (showHelp) {
     if (definition?.whenOption) printHelp();
-    console.log(extendedHelp(platformId, ["help", "-h"].includes(positional[0]) ? undefined : positional[0]));
+    console.log(extendedHelp(platformId, action));
     return;
   }
-  if (!definition) throw new Error(`Unsupported ${platformId} command. Use ${EXTENDED_COMMANDS.filter((entry) => entry.platform === platformId).map((entry) => entry.action).join(", ")}.`);
   if (positional.length > 1) throw new Error(`Unexpected argument: ${positional[1]}`);
   validateKnownOptions(options, extendedCommandOptions(definition));
   validateDirectMetaOptions(options);
-  validateDirectPaginationOptions(platformId, definition.action, options);
+  validateDirectPaginationOptions(platformId, definition.action, options, definition.boundedPagination);
   validateDirectTranscriptOptions(definition.action, options);
   const operation = attachDirectMetadata(buildDirectOperation(
     definition.action, buildExtendedCall(definition, options), PLATFORMS[platformId]
@@ -2568,7 +2735,7 @@ function validateDirectMetaOptions(options) {
   }
 }
 
-function validateDirectPaginationOptions(platformId, action, options) {
+function validateDirectPaginationOptions(platformId, action, options, boundedPagination = action === "search") {
   validateFlagOption(options, "pretty", "--pretty");
   validateFlagOption(options, "all", "--all");
   validateFlagOption(options, "includeReplies", "--include-replies");
@@ -2584,7 +2751,7 @@ function validateDirectPaginationOptions(platformId, action, options) {
   if (options.sinceDays !== undefined) {
     parseSinceDaysOption(options.sinceDays);
   }
-  if (options.all && action === "search") {
+  if (options.all && boundedPagination) {
     throw new Error(`--all is not supported for ${platformId} search. Use --pages instead.`);
   }
   if (options.includeReplies && action !== "comments") {
@@ -2936,12 +3103,15 @@ async function installSkills(args) {
     console.log(`- ${item.skillName}: ${item.destination}`);
   }
   console.log("");
-  console.log("No MCP server setup is required for the bundled skills.");
+  console.log("SocialDataX CLI commands do not require MCP server setup.");
+  if (installed.some(({ skillName }) => skillName === "socialdatax-table-sync")) {
+    console.log("Writing to Feishu or DingTalk requires authorized tools for the target platform.");
+  }
   console.log("No API key was stored by this installer.");
   console.log("No MCP server configuration was changed.");
   console.log("Installed files are Skill files only.");
-  console.log(`Authenticated data calls require an environment Key or a private CLI credential at runtime.`);
-  console.log("Data calls do not perform login, posting, editing, liking, commenting, or account actions.");
+  console.log("Authenticated SocialDataX CLI calls require an environment Key or a private CLI credential at runtime.");
+  console.log("WeCom write commands send selected data to a bound worksheet.");
   console.log("Check existing credentials before configuring an API Key:");
   console.log(
     `  Run npx -y ${PACKAGE_SPEC} auth status in the Agent execution environment. Reuse readable existing credentials; Skill upgrades do not require login or credential migration.`
@@ -3155,7 +3325,7 @@ function printDoctor(args) {
   console.log("Runtime data calls:");
   console.log("- social media content intelligence workflows.");
   console.log("- some commands submit bounded analysis jobs such as video speech-to-text transcript.");
-  console.log("- no login, posting, editing, liking, commenting, or other account actions.");
+  console.log("- WeCom write commands send selected data to a bound worksheet.");
   console.log("- no local browser data access.");
   console.log("- requires a readable API Key from existing environment configuration or a private CLI credential only when making authenticated data calls.");
   console.log("");
@@ -3197,6 +3367,8 @@ function printHelp() {
   console.log("      Check the effective CLI credential source without printing the Key or calling a paid tool.");
   console.log(`  npx -y ${PACKAGE_SPEC} live-photo --help`);
   console.log("      Generate Apple and Android Live Photos from an image or resume an existing job.");
+  console.log(`  npx -y ${PACKAGE_SPEC} wecom --help`);
+  console.log("      Get the WeCom template, read sheet fields, or write records to a bound sheet.");
   console.log(`  npx -y ${PACKAGE_SPEC} xhs search --keyword "露营" --pretty`);
   console.log("      Call the XHS search tool directly and print JSON.");
   console.log("");
@@ -6862,13 +7034,28 @@ async function collectPaginatedDirectData(
       pageData = await callDirectOperation(currentOperation);
     } catch (error) {
       if (pageCount > 0) {
-        preservePartialOutput(error, currentPageMarker(currentOperation));
+        const code = error.structuredContent?.code;
+        const facebookPaginationEnded = operation.platform.id === "facebook" &&
+          (code === "upstream_pagination_stalled" || code === "pagination_account_unavailable");
+        preservePartialOutput(
+          error,
+          facebookPaginationEnded ? undefined : currentPageMarker(currentOperation)
+        );
       }
       throw error;
     }
     pageCount += 1;
     lastPageData = pageData;
     parentContextData = mergeParentContextData(parentContextData, pageData);
+    if (
+      operation.tool === "douban_search_general" &&
+      !parentContextData.recommended_items &&
+      Array.isArray(pageData.recommended_items) &&
+      pageData.recommended_items.length > 0
+    ) {
+      // Douban paginates the main results independently of recommendations.
+      parentContextData.recommended_items = pageData.recommended_items;
+    }
 
     const pageItems = uniquePaginatedPageItems(
       operation,
@@ -7096,6 +7283,7 @@ function contentItemId(operation, item) {
         itemStringField(item, "bvid") ||
         itemStringField(item, "post_id")
       );
+    case "dewu":
     case "weibo":
       return itemStringField(item, "post_id");
     case "toutiao":
@@ -7483,11 +7671,26 @@ function directCliUserAgent() {
   // Check presence only; never read or transmit the conversation ID.
   const codex = Object.hasOwn(process.env, "CODEX_THREAD_ID");
   const claudeCode = process.env.CLAUDECODE === "1";
-  let hostHint = "unknown";
-  if (codex !== claudeCode) {
-    hostHint = codex ? "codex" : "claude-code";
+  const workbuddyName = Object.hasOwn(process.env, "WORKBUDDY_APP_NAME");
+  const workbuddyVersion = Object.hasOwn(process.env, "WORKBUDDY_APP_VERSION");
+  const coze = Object.hasOwn(process.env, "COZE_CLI_PLATFORM");
+  const hostHints = [
+    codex && "codex",
+    claudeCode && "claude-code",
+    workbuddyName && workbuddyVersion && "workbuddy",
+    coze && "coze",
+  ].filter(Boolean);
+  const hostHint = hostHints.length === 1 ? hostHints[0] : "unknown";
+  const userAgent = `${PACKAGE_NAME}/${PACKAGE_VERSION} (host-hint=${hostHint})`;
+  if (hostHint !== "unknown") return userAgent;
+
+  let reason = "no-marker";
+  if (hostHints.length > 1) {
+    reason = "conflict";
+  } else if (workbuddyName || workbuddyVersion) {
+    reason = "partial-marker";
   }
-  return `${PACKAGE_NAME}/${PACKAGE_VERSION} (host-hint=${hostHint})`;
+  return `${userAgent} (host-hint-reason=${reason})`;
 }
 
 function directRequestHeaders(sourceAttribution = {}) {
@@ -7542,7 +7745,12 @@ async function callMcpBackend(
         requestDeadlineMs,
         requestTimeoutMs,
       })
-    );
+    ).catch(error => {
+      if (tool === "wecom_write_records" && isMcpRequestTimeoutError(error)) {
+        throw new Error("企微批量写入等待超时，结果待核对。请先到目标表核对哪些行已写入，确认未发送的行可以补写。请勿直接重新提交整批。");
+      }
+      throw error;
+    });
     if (result.isError) {
       const errorMessage =
         result.structuredContent?.message ||
