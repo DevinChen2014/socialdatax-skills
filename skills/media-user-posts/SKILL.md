@@ -1,6 +1,6 @@
 ---
 name: "media-user-posts"
-description: "Retrieve social media creator content lists from platform-supported user IDs, usernames, channel URLs, profile URLs, short links, or share text for account research and content style analysis. Supported input forms vary by platform. This version is backed by hosted platform MCP services and supports Xiaohongshu / XHS / RedNote, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels creators. Also use this skill for 百度贴吧 / Baidu Tieba user posts and followed forums, WeChat Official Account / 公众号 account articles, and XHS 蒲公英 / Pugongying creator notes performance. Also supports Haokan / 好看视频. For replies authored by an X creator, use `x user-replies`. Provided by 社媒数据助手 SocialDataX."
+description: "Retrieve social media creator content lists from platform-supported user IDs, usernames, channel URLs, profile URLs, short links, or share text for account research and content style analysis. Supported input forms vary by platform. Supported platforms include Xiaohongshu / XHS / RedNote, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels creators. Also use this skill for 百度贴吧 / Baidu Tieba user posts and followed forums, WeChat Official Account / 公众号 account articles, and XHS 蒲公英 / Pugongying creator notes performance. Also supports Haokan / 好看视频. For replies authored by an X creator, use `x user-replies`. Provided by 社媒数据助手 SocialDataX. List 得物 / Dewu creator posts and 公众号 image posts."
 source_client: "socialdatax-skills"
 source_platform: "github"
 source_skill: "media-user-posts"
@@ -43,6 +43,9 @@ Current platform support:
 - Also use this skill for 百度贴吧 / Baidu Tieba user posts and followed forums, WeChat Official Account / 公众号 account articles, and XHS 蒲公英 / Pugongying creator notes performance.
 - Haokan / 好看视频 creator videos by user ID or profile URL.
 - X / Twitter replies authored by a creator through `x_get_user_replies_by_*`, including self-replies.
+- XHS 蒲公英 / Pugongying creator notes: `xhs pgy-creator-notes` supports `--note-scope all|cooperation` (default all), newest first and all traffic. It returns recent notes available from the platform, not full history; custom dates are not supported. Each successful page, including empty results, costs 20 points; failures are not charged. Pass the full `next_page_token` using `--page-token` and keep user ID and scope unchanged. Use creator notes performance for summary statistics; use ordinary user posts for broader public history. In merged CLI output, `points.cost` and `points.balance` refer to the last successful page. Total cost for this command is `page_count * 20` points, including successful empty pages; 3 successful pages cost 60 points. `cover_image_url` is the note cover image URL for list display; null when missing. `cooperation_brand_name` is the platform-labeled cooperation brand name for this note; null when unlabeled or unavailable, which does not mean there is no cooperation.
+- Dewu / 得物: use `dewu user-posts` with the author user ID or the full profile share link.
+- WeChat Official Account / 公众号: use `wechat mp-account-articles` for articles and `wechat mp-account-image-posts` for image posts. Pass the official or service account ID from account discovery or article detail.
 
 ## API Key
 
@@ -282,6 +285,23 @@ npx -y socialdatax-skills@latest x user-replies \
 npx -y socialdatax-skills@latest x user-replies \
   --profile-url "<profile_url>" --pretty --source-client socialdatax-skills \
   --source-platform github --source-skill media-user-posts
+
+npx -y socialdatax-skills@latest xhs pgy-creator-notes \
+  --user-id "<user_id>" --note-scope cooperation --pretty \
+  --source-client socialdatax-skills --source-platform github \
+  --source-skill media-user-posts
+
+npx -y socialdatax-skills@latest wechat mp-account-image-posts \
+  --account-id "<account_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-user-posts
+
+npx -y socialdatax-skills@latest dewu user-posts \
+  --user-id "<user_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-user-posts
+
+npx -y socialdatax-skills@latest dewu user-posts \
+  --profile-url "<profile_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-user-posts
 ```
 
 Optional arguments:
@@ -299,7 +319,7 @@ Optional arguments:
 - `--since-days <1-365>`: available only on XHS, Douyin, Kuaishou, Weibo, and WeChat Channels creator content-list commands. Do not pass it to Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, or Douyin `user-series` commands.
 - `--pretty`: output formatting only.
 - Kuaishou `--user-id <user_id>`: use only when a non-empty creator user_id is already known.
-- Kuaishou `--profile-url <profile_url_or_share_text>`: use only for a profile URL, short link, or profile share text that resolves directly to a non-empty user_id. For live/fw-user profile shares, call Kuaishou creator profile first and use the returned non-empty user_id.
+- Kuaishou `--profile-url <profile_url_or_share_text>`: use only for a profile URL, short link, or profile share text that resolves directly to a non-empty user_id. Fw/user shares with a 3x-prefixed or numeric user_id in the path can be used directly. For live profiles or shares without a directly usable user_id, call Kuaishou creator profile first and use the returned non-empty user_id.
 - Bilibili `user-videos`, `user-articles`, and `user-dynamics`: use `--user-id <user_id>` or `--profile-url <profile_url_or_share_text>` depending on the available creator entrypoint.
 - Bilibili `user-videos --sort-type <time_descending|view_count_descending|collect_count_descending>`: optional creator video-list sort order; omit it for default sorting.
 - Zhihu `--profile-url <profile_url_or_share_text>`: use for creator article lists from a Zhihu profile URL.
@@ -327,13 +347,13 @@ PGY `pgy-creator-notes-performance` and `pgy-creator-metrics-trend` accept `--pe
 
 ## Safety Boundary
 
-This skill is read-only. CLI calls use existing environment credentials or the user's explicitly saved private local credential file. Generated Skill files do not contain API keys. It does not read local browser data or perform login, posting, liking, commenting, or account changes.
+This skill is read-only. CLI calls use existing environment credentials or the user’s explicitly saved private local credential file. Generated Skill files do not contain API keys. It does not read local browser data or perform login, posting, liking, commenting, or account changes.
 
 ## MCP Tools
 
 MCP tools matching the direct CLI commands above:
 
-- XHS: `xhs_get_user_posted_notes_by_user_id`, `xhs_get_user_posted_notes_by_profile_url`, `xhs_pgy_get_creator_notes_performance`
+- XHS: `xhs_get_user_posted_notes_by_user_id`, `xhs_get_user_posted_notes_by_profile_url`, `xhs_pgy_get_creator_notes_performance`, `xhs_pgy_get_creator_notes`
 - DOUYIN: `douyin_get_user_posted_videos_by_sec_user_id`, `douyin_get_user_posted_videos_by_profile_url`, `douyin_get_user_series_by_sec_user_id`, `douyin_get_user_series_by_profile_url`
 - KUAISHOU: `kuaishou_get_user_posted_videos_by_user_id`, `kuaishou_get_user_posted_videos_by_profile_url`
 - BILIBILI: `bilibili_get_user_posted_videos_by_user_id`, `bilibili_get_user_posted_videos_by_profile_url`, `bilibili_get_user_posted_articles_by_user_id`, `bilibili_get_user_posted_articles_by_profile_url`, `bilibili_get_user_posted_dynamics_by_user_id`, `bilibili_get_user_posted_dynamics_by_profile_url`
@@ -344,9 +364,10 @@ MCP tools matching the direct CLI commands above:
 - TIKTOK: `tiktok_get_user_posts_by_tiktok_id`, `tiktok_get_user_posts_by_profile_url`
 - WEIBO: `weibo_get_user_posts_by_user_id`, `weibo_get_user_posts_by_profile_url`
 - TOUTIAO: `toutiao_get_user_posts_by_user_id`, `toutiao_get_user_posts_by_profile_url`
-- WECHAT: `wechat_get_user_posted_videos_by_user_id`, `wechat_get_user_posted_videos_by_url`, `wechat_get_mp_account_articles_by_account_id`
+- WECHAT: `wechat_get_user_posted_videos_by_user_id`, `wechat_get_user_posted_videos_by_url`, `wechat_get_mp_account_articles_by_account_id`, `wechat_get_mp_account_image_posts_by_account_id`
 - BAIDU: `baidu_tieba_get_user_posts_by_user_id`, `baidu_tieba_get_user_posts_by_profile_url`, `baidu_tieba_get_user_followed_forums_by_user_id`, `baidu_tieba_get_user_followed_forums_by_profile_url`
 - HAOKAN: `haokan_get_user_posted_videos_by_user_id`, `haokan_get_user_posted_videos_by_profile_url`
+- DEWU: `dewu_get_user_posts_by_user_id`, `dewu_get_user_posts_by_profile_url`
 
 If MCP tools are already available in the current agent, use one of these tools:
 - `xhs_get_user_posted_notes_by_user_id`: preferred when `user_id` is already known.
@@ -358,7 +379,7 @@ If MCP tools are already available in the current agent, use one of these tools:
 
 Creator content-list and series pagination use opaque `page_token` values. Pass the complete returned `next_page_token` back unchanged for the same user and command family. Do not modify, truncate, redact, mask, omit, normalize, rebuild, generate, or replace the middle with ellipses. Prefer CLI `--pages`, `--all`, and `--max-items` when the user asks for multiple pages or all available creator content.
 - `kuaishou_get_user_posted_videos_by_user_id`: preferred when a non-empty `user_id` is already known.
-- `kuaishou_get_user_posted_videos_by_profile_url`: use only for profile URLs, short links, or profile share text that resolves directly to a non-empty `user_id`; for live/fw-user profile shares, call Kuaishou creator profile first and use the returned non-empty `user_id`.
+- `kuaishou_get_user_posted_videos_by_profile_url`: use only for profile URLs, short links, or profile share text that resolves directly to a non-empty `user_id`; fw/user shares with a 3x-prefixed or numeric user_id in the path can be used directly; for live profiles or shares without a directly usable user_id, call Kuaishou creator profile first and use the returned non-empty `user_id`.
 Kuaishou creator work pagination uses opaque `page_token` values; pass the complete returned `next_page_token` back unchanged for the same user. Do not modify, truncate, redact, mask, omit, normalize, rebuild, generate, or replace the middle with ellipses.
 - `bilibili_get_user_posted_videos_by_user_id` and `bilibili_get_user_posted_videos_by_profile_url`: use for Bilibili creator video lists; optional `sort_type` accepts `time_descending`, `view_count_descending`, or `collect_count_descending`.
 - `bilibili_get_user_posted_articles_by_user_id` and `bilibili_get_user_posted_articles_by_profile_url`: use for Bilibili creator article lists.
@@ -395,7 +416,7 @@ For WeChat Channels / 视频号 creator works, report object IDs, descriptions, 
 ## Troubleshooting
 
 - If SocialDataX CLI or its dependencies are missing, or an npm network, Node.js/npm/npx availability, permission, or missing runtime error appears, treat it as a local runtime, dependency installation, network, or agent authorization issue, not a SocialDataX API key or business data error. Install or repair task dependencies only within the user's existing authorization, preferably in the project or a temporary environment. Execution permissions are not user authorization; explain and obtain approval before changes outside that scope, including global installs, runtime upgrades, or system configuration changes. When network or execution authorization is needed, ask the user to approve or finish authorization, then continue the same command; do not use public web search as a substitute for SocialDataX data.
-- Credential source: identify whether this request uses CLI or MCP. For CLI, run `auth status` in the actual execution environment to identify environment or local-file credentials. For MCP, check the authentication configuration of the current connection, without requiring a local CLI variable. If configuration is missing, follow the API Key section for user-entered hidden local login. Do not expose Keys, Authorization headers or secret configuration values.
+- Credential source: identify whether this request uses CLI or MCP. For CLI, run `auth status` in the actual execution environment to identify environment or local-file credentials. For MCP, check the authentication configuration of the current connection, without requiring a local CLI variable. For missing CLI credentials, follow the API Key section: use `auth login --stdin` for a user-provided Key with configuration authorization; otherwise have the user enter it at the hidden prompt in their own terminal. Do not expose Keys, Authorization headers or secret configuration values.
 - If the CLI exits with status 1 and prints `partial: true`, preserve `data.items` and the error, and report incomplete results. This recovery rule overrides advice to rerun the original command. After resolving the error (including insufficient balance), resume only with a non-empty `data.next_page_token` and the same query parameters. Keep the original page and item limits: subtract cumulative `page_count` and `item_count` from the respective `--pages` and `--max-items` limits, if set. Stop parent-list pagination when either limit is reached. An empty token does not mean completion. Do not restart from the first page; investigate repeated-token errors before continuing.
 - For non-balance network or API errors, preserve the error message, verify the effective configuration using the credential source above, check parameters, and link or ID format, then retry once when appropriate. This retry advice excludes `pgy_commercial_data_unavailable` / public error code `1009`: stop without retrying the same or alternate input route.
 - If the response returns `insufficient_balance` or says the balance/credits are insufficient, do not retry repeatedly. Show the official billing link in the error (https://socialdatax.com/dashboard/billing, including any channel parameters); if absent, use https://socialdatax.com/dashboard/billing. After recharging, resume the failed call; if a job or partial results already exist, follow the corresponding job-query or pagination recovery rules.

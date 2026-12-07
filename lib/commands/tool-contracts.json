@@ -663,7 +663,7 @@
     }
   },
   "wechat_search_mp_accounts": {
-    "description": "按名称或关键词搜索公众号、服务号、视频号、小程序和贴图号，可按类型筛选并翻页。公众号和服务号结果的 account_id 可用于查询账号资料和已发布文章。",
+    "description": "按名称或关键词搜索公众号、服务号、视频号、小程序和贴图号，可按类型筛选。\n\n首次请求省略 page_token。续页时保持 keyword 和 account_type 不变，\n将上一页返回的 next_page_token 原样传入 page_token。\n即使当前页无结果，令牌非空也可续页。next_page_token 为空时结束。\n公众号和服务号结果的 account_id 可用于查询账号资料和已发布文章。",
     "parameters": {
       "keyword": {
         "type": "string",

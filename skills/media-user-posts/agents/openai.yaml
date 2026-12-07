@@ -1,7 +1,7 @@
 interface:
   display_name: "Media User Posts"
   short_description: "社媒数据助手 SocialDataX · Retrieve creator content"
-  default_prompt: "Use $media-user-posts to retrieve supported XHS, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, or WeChat Channels creator content lists from platform-supported user IDs, usernames, channel URLs, profile URLs, short links, or share text. Supported input forms vary by platform. Also supports Haokan / 好看视频. For replies authored by an X creator, use `x user-replies`."
+  default_prompt: "Use $media-user-posts to list published content for the creator or account I provide. Use the input and command supported for that platform and content type. For replies authored by an X creator, use `x user-replies`."
 
 policy:
   allow_implicit_invocation: true

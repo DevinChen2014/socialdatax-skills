@@ -1,6 +1,6 @@
 ---
 name: "media-comments"
-description: "Fetch and analyze comments/replies for supported 社媒数据助手 SocialDataX public platforms. This version is backed by hosted platform MCP services and supports Xiaohongshu / XHS / RedNote, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels. Also use this skill for 百度贴吧 / Baidu Tieba comments and replies, XHS product reviews and nested review replies, WeChat Official Account / 公众号 article comments and replies, and Weibo liker/repost lists by post URL. Also supports Haokan / 好看视频. Also supports Hongguo / 红果 whole-series reviews, single-episode video comments and their replies."
+description: "Fetch and analyze comments/replies for supported 社媒数据助手 SocialDataX public platforms. Supported platforms include Xiaohongshu / XHS / RedNote, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels. Also use this skill for 百度贴吧 / Baidu Tieba comments and replies, XHS product reviews and nested review replies, WeChat Official Account / 公众号 article comments and replies, and Weibo liker/repost lists by post URL. Also supports Haokan / 好看视频. Also supports Hongguo / 红果 whole-series reviews, single-episode video comments and their replies. Read 豆瓣 / Douban reviews and 得物 / Dewu or Facebook discussions."
 source_client: "socialdatax-skills"
 source_platform: "github"
 source_skill: "media-comments"
@@ -42,6 +42,9 @@ Current platform support:
 - Also use this skill for 百度贴吧 / Baidu Tieba comments and replies, XHS product reviews and nested review replies, WeChat Official Account / 公众号 article comments and replies, and Weibo liker/repost lists by post URL.
 - Haokan / 好看视频 top-level comments and paginated replies by video ID or video page URL.
 - Hongguo / 红果 whole-series reviews and replies, including nested replies, through `hongguo_get_series_comments_by_series_id`, `hongguo_get_series_comments_by_url` and `hongguo_get_series_comment_replies_by_comment_id`. Single-episode comments and replies use hongguo_get_video_comments_by_video_id, hongguo_get_video_comments_by_video_url and hongguo_get_video_comment_replies_by_comment_id.
+- Douban / 豆瓣: use `topic-replies` for a group topic, `short-reviews` or `long-reviews` for a book/film/music subject, and `review-comments` or `review-replies` for discussion under a long review.
+- Dewu / 得物 replies require a post ID and the top-level comment ID. For Facebook replies, use the post ID, comment ID and nonempty reply token from the same comments result. For Reel comments, pass the post ID from Reel details with `--post-id`. If only a Reel URL is available, ask for the post ID.
+- For Douyin product reviews, use `douyin product-reviews` with a product ID or product URL.
 
 ## API Key
 
@@ -324,6 +327,61 @@ npx -y socialdatax-skills@latest hongguo video-replies \
   --video-id "<video_id>" --comment-id "<comment_id>" --pretty \
   --source-client socialdatax-skills --source-platform github \
   --source-skill media-comments
+
+npx -y socialdatax-skills@latest douban topic-replies \
+  --topic-url "<topic_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest douban short-reviews \
+  --subject-url "<subject_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest douban long-reviews \
+  --subject-url "<subject_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest douban review-comments \
+  --review-url "<review_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest douban review-replies \
+  --review-url "<review_url>" --comment-id "<comment_id>" --pretty \
+  --source-client socialdatax-skills --source-platform github \
+  --source-skill media-comments
+
+npx -y socialdatax-skills@latest dewu comments \
+  --post-id "<post_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest dewu comments \
+  --url "<share_url_or_text>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest dewu replies \
+  --post-id "<post_id>" --comment-id "<comment_id>" --pretty \
+  --source-client socialdatax-skills --source-platform github \
+  --source-skill media-comments
+
+npx -y socialdatax-skills@latest facebook comments \
+  --post-id "<post_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest facebook comments \
+  --url "<post_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest facebook replies \
+  --post-id "<post_id>" --comment-id "<comment_id>" --reply-token "<reply_token>" \
+  --pretty --source-client socialdatax-skills --source-platform github \
+  --source-skill media-comments
+
+npx -y socialdatax-skills@latest douyin product-reviews \
+  --product-id "<product_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
+
+npx -y socialdatax-skills@latest douyin product-reviews \
+  --url "<product_url_or_share_text>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-comments
 ```
 
 Optional arguments:
@@ -372,14 +430,14 @@ Hongguo returns one page per API/MCP call. For reviews choose --series-id or --u
 
 ## Safety Boundary
 
-This skill is read-only. CLI calls use existing environment credentials or the user's explicitly saved private local credential file. Generated Skill files do not contain API keys. It does not read local browser data or perform login, posting, liking, commenting, or account changes.
+This skill is read-only. CLI calls use existing environment credentials or the user’s explicitly saved private local credential file. Generated Skill files do not contain API keys. It does not read local browser data or perform login, posting, liking, commenting, or account changes.
 
 ## MCP Tools
 
 MCP tools matching the direct CLI commands above:
 
 - XHS: `xhs_get_note_comments_by_note_id`, `xhs_get_note_comments_by_note_url`, `xhs_get_note_sub_comments_by_comment_id`, `xhs_get_product_reviews`, `xhs_get_product_review_replies`, `xhs_get_product_review_reply_replies`
-- DOUYIN: `douyin_get_video_comments_by_aweme_id`, `douyin_get_video_comments_by_url`, `douyin_get_video_comment_replies_by_comment_id`
+- DOUYIN: `douyin_get_video_comments_by_aweme_id`, `douyin_get_video_comments_by_url`, `douyin_get_video_comment_replies_by_comment_id`, `douyin_get_product_reviews_by_product_id`, `douyin_get_product_reviews_by_url`
 - KUAISHOU: `kuaishou_get_video_comments_by_photo_id`, `kuaishou_get_video_comments_by_url`, `kuaishou_get_video_comment_replies_by_comment_id`
 - BILIBILI: `bilibili_get_content_comments_by_id`, `bilibili_get_content_comments_by_url`, `bilibili_get_content_comment_replies_by_comment_id`
 - ZHIHU: `zhihu_get_content_comments_by_url`, `zhihu_get_comment_replies_by_url`
@@ -393,6 +451,9 @@ MCP tools matching the direct CLI commands above:
 - BAIDU: `baidu_tieba_get_post_comment_replies`, `baidu_tieba_get_post_comments_by_thread_id`, `baidu_tieba_get_post_comments_by_url`
 - HAOKAN: `haokan_get_video_comments_by_video_id`, `haokan_get_video_comments_by_url`, `haokan_get_comment_replies_by_video_id`, `haokan_get_comment_replies_by_url`
 - HONGGUO: `hongguo_get_series_comments_by_series_id`, `hongguo_get_series_comments_by_url`, `hongguo_get_series_comment_replies_by_comment_id`, `hongguo_get_video_comments_by_video_id`, `hongguo_get_video_comments_by_video_url`, `hongguo_get_video_comment_replies_by_comment_id`
+- DOUBAN: `douban_get_group_topic_replies_by_url`, `douban_get_movie_book_music_short_reviews_by_url`, `douban_get_movie_book_music_long_reviews_by_url`, `douban_get_long_review_comments_by_url`, `douban_get_long_review_comment_replies_by_comment_id`
+- DEWU: `dewu_get_post_comments_by_post_id`, `dewu_get_post_comments_by_url`, `dewu_get_post_comment_replies_by_comment_id`
+- FACEBOOK: `facebook_get_post_comments_by_post_id`, `facebook_get_post_comments_by_post_url`, `facebook_get_post_comment_replies_by_comment_id`
 
 If MCP tools are already available in the current agent, use one of these tools:
 - `xhs_get_note_comments_by_note_id`: use when the full `note_id` is known; do not pass only a prefix; optional `sort_type` accepts `default`, `time_descending`, or `like_count_descending`.
@@ -450,7 +511,7 @@ For Toutiao comments, preserve the first-level `comment_id`; reply commands use 
 ## Troubleshooting
 
 - If SocialDataX CLI or its dependencies are missing, or an npm network, Node.js/npm/npx availability, permission, or missing runtime error appears, treat it as a local runtime, dependency installation, network, or agent authorization issue, not a SocialDataX API key or business data error. Install or repair task dependencies only within the user's existing authorization, preferably in the project or a temporary environment. Execution permissions are not user authorization; explain and obtain approval before changes outside that scope, including global installs, runtime upgrades, or system configuration changes. When network or execution authorization is needed, ask the user to approve or finish authorization, then continue the same command; do not use public web search as a substitute for SocialDataX data.
-- Credential source: identify whether this request uses CLI or MCP. For CLI, run `auth status` in the actual execution environment to identify environment or local-file credentials. For MCP, check the authentication configuration of the current connection, without requiring a local CLI variable. If configuration is missing, follow the API Key section for user-entered hidden local login. Do not expose Keys, Authorization headers or secret configuration values.
+- Credential source: identify whether this request uses CLI or MCP. For CLI, run `auth status` in the actual execution environment to identify environment or local-file credentials. For MCP, check the authentication configuration of the current connection, without requiring a local CLI variable. For missing CLI credentials, follow the API Key section: use `auth login --stdin` for a user-provided Key with configuration authorization; otherwise have the user enter it at the hidden prompt in their own terminal. Do not expose Keys, Authorization headers or secret configuration values.
 - If the CLI exits with status 1 and prints `partial: true`, preserve `data.items` and the error, and report incomplete results. This recovery rule overrides advice to rerun the original command. After resolving the error (including insufficient balance), resume only with a non-empty `data.next_page_token` and the same query parameters. Keep the original page and item limits: subtract cumulative `page_count` and `item_count` from the respective `--pages` and `--max-items` limits, if set. Stop parent-list pagination when either limit is reached. An empty token does not mean completion. Do not restart from the first page; investigate repeated-token errors before continuing.
 - With `--include-replies`, `replies_partial` marks incomplete replies and `replies_pending` marks comments not yet expanded. Finish those comments with the platform reply command, its required comment identifiers and any non-empty `replies_next_page_token`. For pending comments or a failed first reply request, resolve the error before starting that comment from its first reply page; investigate repeated-token errors first. Then use the outer `data.next_page_token` only if the parent-comment budget remains; finishing replies under retained comments does not add parent-comment pages. Never interchange parent and reply tokens or treat reply previews as complete.
 - For non-balance network or API errors, preserve the error message, verify the effective configuration using the credential source above, check parameters, and link or ID format, then retry once when appropriate.

@@ -1,6 +1,6 @@
 ---
 name: "media-detail"
-description: "Read structured social media content details and metrics from content IDs, URLs, short links, or share text for supported platforms including Xiaohongshu / XHS / RedNote, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels. For WeChat Official Account articles, read article details, body text, and statistics from article links. Supports XHS 蒲公英 / Pugongying commercial note details when requested. Also use this skill for 百度贴吧 / Baidu Tieba thread and forum details, XHS and Douyin product details, and WeChat Channels share links from object IDs. Also supports Haokan / 好看视频. Also identify the sharer separately from the note author from Xiaohongshu / XHS note share short links or complete share text. Provided by 社媒数据助手 SocialDataX."
+description: "Read structured social media content details and metrics from content IDs, URLs, short links, or share text for supported platforms including Xiaohongshu / XHS / RedNote, Douyin, Kuaishou, Bilibili, Zhihu, Instagram, X / Twitter, YouTube, TikTok, Weibo, Toutiao, and WeChat Channels. For WeChat Official Account articles, read article details, body text, and statistics from article links. Supports XHS 蒲公英 / Pugongying commercial note details when requested. Also use this skill for 百度贴吧 / Baidu Tieba thread and forum details, XHS and Douyin product details, and WeChat Channels share links from object IDs. Also supports Haokan / 好看视频. Also identify the sharer separately from the note author from Xiaohongshu / XHS note share short links or complete share text. Provided by 社媒数据助手 SocialDataX. Read 豆瓣 / Douban, 黑猫投诉, 得物 / Dewu and 红果 / Hongguo details."
 source_client: "socialdatax-skills"
 source_platform: "github"
 source_skill: "media-detail"
@@ -44,6 +44,9 @@ Current platform support:
 - Also use this skill for 百度贴吧 / Baidu Tieba thread and forum details, XHS and Douyin product details, and WeChat Channels share links from object IDs.
 - Haokan / 好看视频 video details by video ID or video page URL.
 - Xiaohongshu / XHS share information: sharer, note summary and author from note share short links or complete share text.
+- Douban / 豆瓣: pass the matching URL from search to `topic-detail`, `group-detail`, `subject-detail` or `review-detail`.
+- Heimao / 黑猫投诉: use `heimao detail` with the complete complaint URL, including its `sld` parameter. Dewu / 得物: use `dewu detail` with the post ID or complete share link/text.
+- Hongguo / 红果: use `hongguo series-detail` for the series and episode list. For an XHS note share link, use `xhs share-link`; use `xhs share-info` to identify the sharer.
 
 ## API Key
 
@@ -223,6 +226,51 @@ npx -y socialdatax-skills@latest hongguo download-media \
   --url "<episode_share_url_or_text>" --output episode.mp4 --pretty \
   --source-client socialdatax-skills --source-platform github \
   --source-skill media-detail
+
+npx -y socialdatax-skills@latest douban topic-detail \
+  --topic-url "<topic_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest douban group-detail \
+  --group-url "<group_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest douban subject-detail \
+  --subject-url "<subject_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest douban review-detail \
+  --review-url "<review_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest heimao detail \
+  --url "<complaint_url>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest dewu detail \
+  --post-id "<post_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest dewu detail \
+  --url "<share_url_or_text>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest hongguo series-detail \
+  --series-id "<series_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest hongguo series-detail \
+  --url "<series_share_url_or_text>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest xhs share-link \
+  --note-id "<note_id>" --pretty --source-client socialdatax-skills \
+  --source-platform github --source-skill media-detail
+
+npx -y socialdatax-skills@latest xhs share-link \
+  --url "<complete_note_url_or_share_text>" --pretty \
+  --source-client socialdatax-skills --source-platform github \
+  --source-skill media-detail
 ```
 
 Optional arguments:
@@ -286,7 +334,7 @@ Platform detail access is read-only. CLI calls use existing environment credenti
 
 MCP tools matching the direct CLI commands above:
 
-- XHS: `xhs_get_note_detail_by_note_id`, `xhs_get_note_detail_by_note_url`, `xhs_pgy_get_note_detail_by_note_id`, `xhs_pgy_get_note_detail_by_note_url`, `xhs_get_product_detail_by_sku_id`, `xhs_get_product_detail_by_url`, `xhs_get_share_info`
+- XHS: `xhs_get_note_detail_by_note_id`, `xhs_get_note_detail_by_note_url`, `xhs_pgy_get_note_detail_by_note_id`, `xhs_pgy_get_note_detail_by_note_url`, `xhs_get_product_detail_by_sku_id`, `xhs_get_product_detail_by_url`, `xhs_get_share_info`, `xhs_get_note_share_link_by_note_id`, `xhs_get_note_share_link_by_note_url`
 - DOUYIN: `douyin_get_video_detail_by_aweme_id`, `douyin_get_video_detail_by_url`, `douyin_get_product_detail_by_product_id`, `douyin_get_product_detail_by_url`
 - KUAISHOU: `kuaishou_get_video_detail_by_photo_id`, `kuaishou_get_video_detail_by_url`
 - BILIBILI: `bilibili_get_content_detail_by_id`, `bilibili_get_content_detail_by_url`
@@ -300,7 +348,10 @@ MCP tools matching the direct CLI commands above:
 - WECHAT: `wechat_get_video_detail_by_encrypted_object_id`, `wechat_get_video_detail_by_url`, `wechat_get_mp_article_detail_by_url`, `wechat_get_mp_article_stats_by_url`, `wechat_get_video_share_url_by_object_id`
 - BAIDU: `baidu_tieba_get_forum_detail`, `baidu_tieba_get_post_detail_by_thread_id`, `baidu_tieba_get_post_detail_by_url`
 - HAOKAN: `haokan_get_video_detail_by_video_id`, `haokan_get_video_detail_by_url`
-- HONGGUO: `hongguo_get_video_download_links_by_video_id`, `hongguo_get_video_download_links_by_video_url`
+- HONGGUO: `hongguo_get_video_download_links_by_video_id`, `hongguo_get_video_download_links_by_video_url`, `hongguo_get_series_detail_by_series_id`, `hongguo_get_series_detail_by_url`
+- DOUBAN: `douban_get_group_topic_detail_by_url`, `douban_get_group_detail_by_url`, `douban_get_movie_book_music_detail_by_url`, `douban_get_long_review_detail_by_url`
+- HEIMAO: `heimao_get_complaint_detail_by_url`
+- DEWU: `dewu_get_post_detail_by_post_id`, `dewu_get_post_detail_by_url`
 
 If MCP tools are already available in the current agent, use one of these tools:
 - `xhs_get_note_detail_by_note_id`: use when the full `note_id` is already known; do not pass only a prefix.
@@ -361,7 +412,7 @@ For CLI calls, this no-commercial-data error exits with status 1 and writes a JS
 ## Troubleshooting
 
 - If SocialDataX CLI or its dependencies are missing, or an npm network, Node.js/npm/npx availability, permission, or missing runtime error appears, treat it as a local runtime, dependency installation, network, or agent authorization issue, not a SocialDataX API key or business data error. Install or repair task dependencies only within the user's existing authorization, preferably in the project or a temporary environment. Execution permissions are not user authorization; explain and obtain approval before changes outside that scope, including global installs, runtime upgrades, or system configuration changes. When network or execution authorization is needed, ask the user to approve or finish authorization, then continue the same command; do not use public web search as a substitute for SocialDataX data.
-- Credential source: identify whether this request uses CLI or MCP. For CLI, run `auth status` in the actual execution environment to identify environment or local-file credentials. For MCP, check the authentication configuration of the current connection, without requiring a local CLI variable. If configuration is missing, follow the API Key section for user-entered hidden local login. Do not expose Keys, Authorization headers or secret configuration values.
+- Credential source: identify whether this request uses CLI or MCP. For CLI, run `auth status` in the actual execution environment to identify environment or local-file credentials. For MCP, check the authentication configuration of the current connection, without requiring a local CLI variable. For missing CLI credentials, follow the API Key section: use `auth login --stdin` for a user-provided Key with configuration authorization; otherwise have the user enter it at the hidden prompt in their own terminal. Do not expose Keys, Authorization headers or secret configuration values.
 - For non-balance network or API errors, preserve the error message, verify the effective configuration using the credential source above, check parameters, and link or ID format, then retry once when appropriate. This retry advice excludes `pgy_commercial_data_unavailable` / public error code `1009`: stop without retrying the same or alternate input route.
 - If the response returns `insufficient_balance` or says the balance/credits are insufficient, do not retry repeatedly. Show the official billing link in the error (https://socialdatax.com/dashboard/billing, including any channel parameters); if absent, use https://socialdatax.com/dashboard/billing. After recharging, resume the failed call; if a job or partial results already exist, follow the corresponding job-query or pagination recovery rules.
 - If the user has recharged but still sees insufficient balance, have the user confirm in the relevant account dashboard that this request uses the recharged account, following the credential source above. If an update is needed, have the user update the effective CLI configuration or MCP connection, reload as documented, and resume the original command. Do not require reconfiguration just because the primary local variable is absent, or expose credential values.
